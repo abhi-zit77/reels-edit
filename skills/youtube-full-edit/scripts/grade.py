@@ -57,7 +57,7 @@ def grade(src, look="lift"):
         shutil.move(src, orig)                                 # never grade twice: always grade from the ungraded file
     tmp = f"{base}.grading{ext}"
     cmd = [FFMPEG, "-nostdin", "-v", "error", "-y", "-i", orig, "-map", "0:v:0", "-map", "0:a?", "-vf", LOOKS[look],
-           "-c:v", "hevc_videotoolbox", "-b:v", "45M", "-tag:v", "hvc1", "-c:a", "copy", "-movflags", "+faststart", tmp]
+           "-c:v", ("hevc_videotoolbox" if sys.platform == "darwin" else "libx265"), "-b:v", "45M", "-tag:v", "hvc1", "-c:a", "copy", "-movflags", "+faststart", tmp]
     subprocess.run(cmd, check=True)
     os.replace(tmp, src)
     json.dump({"look": look, "stamp": _stamp(src)}, open(mark, "w"))

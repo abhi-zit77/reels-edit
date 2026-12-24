@@ -18,12 +18,28 @@ PW = 1280                                  # plate width in source pixels of a 2
 LOCK = "/private/tmp/reels-render.lock"
 
 
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
+
+
 def ff(*a):
     r = sp.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], stderr=sp.PIPE, text=True)
     if r.returncode: sys.exit("STOP: ffmpeg failed\n" + r.stderr[-900:])
 def heavy(*a, **k):
     "One heavy job at a time on this Mac. Inside a job that already holds the turn, just run."
-    return sp.run([*([] if os.environ.get("BACKDROP_TURN") else ["lockf", "-k", LOCK]), *map(str, a)], **k)
+    lock = ([sys.executable, os.environ["REELS_RUNNER"], "_lock"] if os.name == "nt" else ["lockf", "-k", LOCK])
+    return sp.run([*([] if os.environ.get("BACKDROP_TURN") else lock), *map(str, a)], **k)
 def probe(p):
     s = json.loads(sp.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation", "-of", "json", p], capture_output=True, text=True).stdout)["streams"][0]
     rot = [abs(int(x.get("rotation", 0))) for x in s.get("side_data_list", [])]
@@ -41,16 +57,19 @@ def frames(p, vf, w, h, ch):
 
 def listen(c):
     """Word times on the raw clip -> work/words_raw.json and transcript.txt."""
-    from faster_whisper import WhisperModel
+
     ff("-i", c.get("audio") or c["clip"], "-vn", "-ac", 1, "-ar", 16000, "work/raw16.wav")
-    m = WhisperModel("small.en", compute_type="int8", cpu_threads=6)
+    m = recipe_whisper(6)
     W = []
-    for s in m.transcribe("work/raw16.wav", word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names_said") or None)[0]:
+    segments, speech = m.transcribe("work/raw16.wav", language=recipe_language(), word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names_said") or None)
+    with open("work/alignment-language.txt", "w", encoding="utf-8") as language_file:
+        language_file.write(speech.language)
+    for s in segments:
         for w in s.words:
             if W and re.match(r"[,.\-%'’]", w.word.strip()): W[-1][0] += w.word.strip(); W[-1][2] = round(w.end, 2)
             else: W.append([w.word.strip(), round(w.start, 2), round(w.end, 2)])
     json.dump(W, open("work/words_raw.json", "w"))
-    if W and W[-1][2] < 600: sp.run([sys.executable, f"{SK}/tools/align.py", "work/raw16.wav", "work/words_raw.json"]); W = json.load(open("work/words_raw.json"))
+    if W and W[-1][2] < 600: sp.run([sys.executable, f"{SK}/tools/align.py", "work/raw16.wav", "work/words_raw.json", speech.language], check=True); W = json.load(open("work/words_raw.json"))
     with open("transcript.txt", "w") as f:
         L = []
         for w in W + [["", 1e9, 1e9]]:
@@ -102,7 +121,11 @@ def cut(c):
             if s < b * F - .05 and e > b * F + .12: print(f"note: the take ending {b * F:.2f} may cut '{wd}'")
         t += (b - a) * F; joins.append(round(t, 4))
     pl = {"frames": sum(b - a for a, b in T), "dur": round(t, 4), "joins": joins[:-1], "w": cw, "h": h, "face": [fc[0] - x, fc[1], fc[2]]}
-    json.dump(W, open("work/w.json", "w")); sp.run([sys.executable, f"{SK}/tools/align.py", "work/voice.wav", "work/w.json"]); W = json.load(open("work/w.json"))
+    language = recipe_language() or "auto"
+    if os.path.isfile("work/alignment-language.txt"):
+        with open("work/alignment-language.txt", encoding="utf-8") as language_file:
+            language = language_file.read().strip() or language
+    json.dump(W, open("work/w.json", "w")); sp.run([sys.executable, f"{SK}/tools/align.py", "work/voice.wav", "work/w.json", language], check=True); W = json.load(open("work/w.json"))
     old = json.load(open("work/cut.json"))["plate"] if os.path.exists("work/cut.json") else {}          # a re-cut with the same frames keeps its head layer
     if all(old.get(k) == pl[k] for k in ("frames", "joins", "w", "h")): pl.update({k: old[k] for k in ("top", "cap_top") if k in old})
     json.dump({"plate": pl, "words": W}, open("work/cut.json", "w"), indent=0)
@@ -114,15 +137,23 @@ def matte(c, only=None):
     """head.webm: the head and the mic, everything else clear. Works on the top part of the plate only."""
     cj = json.load(open("work/cut.json")); p = cj["plate"]; w, h, n = p["w"], p["h"], p["frames"]; fx, fy, fw = p["face"]
     y0 = int(max(0, fy - 2.0 * fw) // 2 * 2); y1 = int(min(h, fy + 2.4 * fw) // 2 * 2); HH = y1 - y0     # top of the head to chest
-    exe = os.path.expanduser("~/.cache/reels-edit/bin/gradient-backdrop-pmatte"); src = f"{SK}/tools/pmatte.swift"
-    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src): os.makedirs(os.path.dirname(exe), exist_ok=True); sp.run(["swiftc", "-O", src, "-o", exe], check=True, stderr=sp.DEVNULL)
+    if os.name == "nt":
+        from reels_runtime import native_command
+        cmd = native_command("pmatte-bgra")
+    else:
+        exe = os.path.expanduser("~/.cache/reels-edit/bin/gradient-backdrop-pmatte"); src = f"{SK}/tools/pmatte.swift"
+        if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src): os.makedirs(os.path.dirname(exe), exist_ok=True); sp.run(["swiftc", "-O", src, "-o", exe], check=True, stderr=sp.DEVNULL)
+        cmd = [exe]
     ff("-i", "assets/v/me.mp4", "-vf", f"crop={w}:{HH}:0:{y0}", "-c:v", "libx264", "-preset", "veryfast", "-crf", 12, "-pix_fmt", "yuv420p", *CODE, "work/top.mp4")
     mw = 960; mh = round(HH * mw / w / 2) * 2                   # the matte model works smaller than this anyway
     def masks():
-        d = sp.Popen(["ffmpeg", "-v", "error", "-i", "work/top.mp4", "-vf", f"scale={mw}:{mh}", "-f", "rawvideo", "-pix_fmt", "bgra", "-"], stdout=sp.PIPE); q = sp.Popen([exe, str(mw), str(mh)], stdin=d.stdout, stdout=sp.PIPE, bufsize=1 << 22); d.stdout.close()
+        d = sp.Popen(["ffmpeg", "-v", "error", "-i", "work/top.mp4", "-vf", f"scale={mw}:{mh}", "-f", "rawvideo", "-pix_fmt", "bgra", "-"], stdout=sp.PIPE); q = sp.Popen([*cmd, str(mw), str(mh)], stdin=d.stdout, stdout=sp.PIPE, bufsize=1 << 22); d.stdout.close()
         while True:
             z = q.stdout.read(mw * mh)
-            if len(z) < mw * mh: return
+            if len(z) < mw * mh:
+                if q.wait() or d.wait():
+                    raise RuntimeError("Person matte or frame decoder failed")
+                return
             yield np.frombuffer(z, np.uint8).reshape(mh, mw)
     # the mic does not move: one still matte, grown from a polygon (film.json mic: [[x, y], ...] in plate pixels)
     mic = np.zeros((HH, w), np.float32)

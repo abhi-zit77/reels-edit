@@ -5,6 +5,14 @@ scene code are printed too: a broken scene shows up here first.
 
     python3 tools/events.py            -> work/events.json   (exit 1 if the page has a script error)
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import json, pathlib, re, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -22,7 +30,7 @@ def strings(o):
 
 
 def run(args):
-    r = subprocess.run(["npx", "--yes", HF] + args, cwd=root, capture_output=True, text=True)
+    r = subprocess.run(hf_argv(HF) + args, cwd=root, capture_output=True, text=True)
     return (r.stdout or "") + "\n" + (r.stderr or "")
 
 

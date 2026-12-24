@@ -2,7 +2,7 @@
 
 Shared by youtube-simple-cuts, youtube-hook-intro and youtube-broll-edit (each style skill wraps it with its own presets).
 
-    import sys, os; sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+    import sys, os; sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
     from ytkit import Comp, hf
     c = Comp(P, dur=12.0)                               # P: a folder for this composition (index.html + assets go here)
     c.footage("base.mp4", media_start=0)                # the base clip (camera moves already baked by render.swift)
@@ -22,7 +22,7 @@ from paths import FFMPEG, G, HYPERFRAMES  # noqa: E402,F401  (G is re-exported f
 
 # motion-toolkit (window.AE): the After Effects-style motion layer (~/.claude/skills/motion-toolkit). Inlined into each build so a
 # render keeps the copy it was made with. Empty (with a note) when the skill isn't installed.
-AE_MOTION = os.path.expanduser("~/.claude/skills/motion-toolkit/ae-motion.js")
+AE_MOTION = os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "motion-toolkit/ae-motion.js")
 def ae_motion_js():
     try: return open(AE_MOTION).read()
     except OSError:

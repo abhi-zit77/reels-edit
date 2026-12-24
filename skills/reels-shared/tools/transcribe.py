@@ -8,6 +8,13 @@ styles put every word on the frame it is spoken.
 """
 import argparse, json, os, subprocess, sys, tempfile
 
+if sys.platform == "win32":
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "reels-shared" / "windows"))
+    from word_times import transcribe
+    transcribe("transcribe", sys.argv[1:])
+    raise SystemExit(0)
+
 ap = argparse.ArgumentParser()
 ap.add_argument("clip"); ap.add_argument("-o", "--out"); ap.add_argument("--model", default="small.en")
 ap.add_argument("--from", dest="start", type=float, default=0.0); ap.add_argument("--dur", type=float)

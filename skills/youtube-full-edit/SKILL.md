@@ -5,11 +5,22 @@ description: Edits a talking-head YouTube video end to end, 16:9, from the raw r
 
 # YouTube full edit
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 Turns a raw recording of someone talking into a finished 16:9 video. Most of the work is cutting. Graphics explain things;
 they do not decorate. This skill is also the engine that youtube-simple-cuts, youtube-broll-edit, youtube-hook-intro and
 youtube-split-captions run on.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS 26 or later on Apple silicon for the on-device transcriber. On an older macOS, `setup.sh` installs a faster-whisper
   wrapper under the same name. Vision, Core Image and AVFoundation do the rest, so this does not run on Windows or Linux.

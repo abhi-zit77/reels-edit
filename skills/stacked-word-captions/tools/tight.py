@@ -24,7 +24,7 @@ F = 1001 / 30000                      # one finished frame
 PW, PH = 1512, 2688                   # the plate: 1.4 times the phone, so the opening push-in stays sharp
 HFV = "0.10.41"
 LOCK = "/private/tmp/reels-render.lock"
-DF = os.path.expanduser("~/.cache/deepfilternet-venv/bin/deepFilter")
+DF = os.environ.get("REELS_DEEPFILTER") or os.path.expanduser("~/.cache/deepfilternet-venv/bin/deepFilter")
 CODE = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 FONT = f"{SK}/assets/fonts/Inter-Variable.ttf"
 # highlights stop near 210 so pure white type stays the brightest thing on screen
@@ -35,6 +35,21 @@ GRADE = {"natural": "curves=master='0/0 0.1/0.1 0.3/0.325 0.5/0.55 0.8/0.79 1/0.
 VOICE = ("highpass=f=80:p=2,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3800:t=q:w=0.9:g=2,deesser=i=0.25,"
          "acompressor=threshold=-26dB:ratio=2.6:attack=8:release=140:makeup=2")
 CAM = {"pull": (1.387, 1, 2.89), "punch": (1, 1.19, 4.0), "push": (1, 1.15, 2.7), "drift": (1, 1, 1)}
+
+
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
 
 
 def run(*a, **k): return sp.run([str(x) for x in a], check=True, **k)
@@ -62,6 +77,9 @@ def samples(p, rate=16000, ch=1):
 
 def hf():
     """One pinned copy of the renderer. Several `npx hyperframes` at once collide while they update themselves."""
+    if os.name == "nt":
+        from reels_runtime import hyperframes_command
+        return hyperframes_command(f"hyperframes@{HFV}")
     for i in range(2):
         for p in glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/hyperframes/package.json")):
             if load(p).get("version") == HFV: return ["node", os.path.join(os.path.dirname(p), "bin", "hyperframes.mjs")]
@@ -72,7 +90,7 @@ def hf():
 def place(p):
     """A bare project name lands in $REELS_HOME (~/reels); anything with a slash is used as it is."""
     p = os.path.expanduser(p)
-    return p if "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
+    return p if os.path.dirname(p) or "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
 
 
 def cfg():
@@ -156,14 +174,15 @@ def new(project, a):
 # ---------- listen ----------
 def listen():
     import numpy as np
-    from faster_whisper import WhisperModel
+
     c = cfg()
 
     def clean(n):
         o = f"cut/{n}.wav"
         if os.path.exists(o): return
         raw = f"cut/{n}_raw.wav"; ff("-i", c["talk"][n], "-vn", "-ar", "48000", "-c:a", "pcm_s16le", raw)
-        x = samples(raw, 16000, int(out("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "csv=p=0", raw).stdout.strip() or 1))
+        probe = out("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "json", raw)
+        x = samples(raw, 16000, int(json.loads(probe.stdout)["streams"][0]["channels"]))
         if x.ndim == 1: x = x[:, None]
         lv = [20 * np.log10(np.sqrt((x[:, i] ** 2).mean()) + 1e-9) for i in range(x.shape[1])]
         k = int(np.argmax(lv)); print(n, "channel levels", [round(float(l), 1) for l in lv], "-> using channel", k + 1)
@@ -171,14 +190,18 @@ def listen():
         if os.path.exists(DF):
             os.makedirs(f"cut/df_{n}", exist_ok=True); run(DF, one, "--atten-lim", "18", "-o", f"cut/df_{n}", capture_output=True)
             shutil.move(glob.glob(f"cut/df_{n}/*.wav")[0], o); shutil.rmtree(f"cut/df_{n}")
+        elif os.name == "nt":
+            from reels_runtime import native_command
+            print("  cleaning the voice with RNNoise")
+            sp.run([*native_command("isolate"), one, o, "70"], check=True)
         else: shutil.move(one, o); print("  no DeepFilterNet here: room noise left in")
         for f in (raw, one):
             if os.path.exists(f): os.remove(f)
     with ThreadPoolExecutor(2) as ex: list(ex.map(clean, c["talk"]))
     todo = [n for n in c["talk"] if not os.path.exists(f"cut/{n}.words.json")]
-    m = WhisperModel("small.en", compute_type="int8", cpu_threads=8) if todo else None
+    m = recipe_whisper(8) if todo else None
     for n in todo:
-        seg, _ = m.transcribe(f"cut/{n}.wav", word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names_said") or None)
+        seg, _ = m.transcribe(f"cut/{n}.wav", language=recipe_language(), word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names_said") or None)
         W = []
         for w in (w for s in seg for w in s.words):      # "130" + ",000" and "end" + "-to" are one word
             if W and re.match(r"[,.\-%'’]", w.word.strip()): W[-1][0] += w.word.strip(); W[-1][2] = round(w.end, 2)
@@ -204,9 +227,12 @@ def broll():
 
 # ---------- cut ----------
 def pmatte():
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command("pmatte-raw")
     b = os.path.expanduser("~/.cache/reels-edit/bin/stacked-word-pmatte"); s = f"{SK}/tools/pmatte.swift"; os.makedirs(os.path.dirname(b), exist_ok=True)
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(s): run("swiftc", "-O", s, "-o", b, stderr=sp.DEVNULL)
-    return b
+    return [b]
 
 
 def frames(p, w, h, gray=False):
@@ -310,7 +336,7 @@ def cut():
         if fresh[i] or not os.path.exists(f"cut/seg/{i}.mask"):
             ff("-i", f"cut/seg/{i}.mp4", "-vf", "scale=1080:1920", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", *CODE, f"cut/seg/{i}_p.mp4")
             for go in range(3):
-                try: run(b, f"cut/seg/{i}_p.mp4", f"cut/seg/{i}.tmp", "--smooth", "0", "--size", "540x960", stdout=sp.DEVNULL, timeout=30 + plan[k]["n"]); break
+                try: run(*b, f"cut/seg/{i}_p.mp4", f"cut/seg/{i}.tmp", "--smooth", "0", "--size", "540x960", stdout=sp.DEVNULL, timeout=30 + plan[k]["n"]); break
                 except (sp.TimeoutExpired, sp.CalledProcessError) as e: print(f"{i}: the cut-out helper stalled, trying again")
             else: die(f"{i}: the cut-out helper stalled three times; the Mac is probably overloaded, run `tight cut` again later")
             os.replace(f"cut/seg/{i}.tmp", f"cut/seg/{i}.mask")
@@ -572,10 +598,10 @@ def wrong_cuts(P):
 
 def verify():
     import cv2, difflib
-    from faster_whisper import WhisperModel
+
     P = load("cut/plan.json"); c = cfg(); f = "renders/final.mp4"; I, pk = lufs(f)
     black = out("ffmpeg", "-hide_banner", "-nostats", "-i", f, "-vf", "blackdetect=d=0.03:pix_th=0.06", "-an", "-f", "null", "-").stderr.count("black_start")
-    m = WhisperModel("small.en", compute_type="int8", cpu_threads=8); got = norm(fixed(c, " ".join(s.text for s in m.transcribe(f, initial_prompt=c.get("names_said") or None)[0]))); want = norm(" ".join(w[0] for p in P["shots"] for w in p["words"]))
+    m = recipe_whisper(8); got = norm(fixed(c, " ".join(s.text for s in m.transcribe(f, language=recipe_language(), initial_prompt=c.get("names_said") or None)[0]))); want = norm(" ".join(w[0] for p in P["shots"] for w in p["words"]))
     diff = [f"'{' '.join(want[a:b])}' heard as '{' '.join(got[x:y])}'" for t, a, b, x, y in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes() if t != "equal"]
     fr = [cv2.resize(cv2.cvtColor(x, cv2.COLOR_RGB2BGR), (216, 384), interpolation=cv2.INTER_AREA) for x in frames(f, 432, 768)]; n = len(fr)
     print(f"{n * F:.2f} s, {n} frames (want {P['n']}), {I} LUFS, peak {pk} dBFS, black frames {black}"); [print("   word check:", d) for d in diff]
@@ -605,6 +631,8 @@ def main_():
     if len(a) < 2 or a[0] == "help": print(__doc__); return
     cmd, project, rest = a[0], os.path.abspath(place(a[1])), a[2:]
     # heavy steps queue behind any other render on this Mac
+    if cmd in ("listen", "cut", "render", "verify", "go") and os.name == "nt" and not os.environ.get("REELS_LOCK_HELD"):
+        sys.exit(sp.call([sys.executable, os.environ["REELS_RUNNER"], "_lock", sys.executable, __file__, *a]))
     if cmd in ("listen", "cut", "render", "verify", "go") and not os.environ.get("TIGHT_LOCKED") and shutil.which("lockf"):
         os.environ["TIGHT_LOCKED"] = "1"; os.execvp("lockf", ["lockf", "-k", LOCK, sys.executable, os.path.realpath(__file__), *a])
     if cmd == "new": return new(project, rest)

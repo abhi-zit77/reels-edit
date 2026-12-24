@@ -21,13 +21,28 @@ import glob, json, re, shutil, subprocess as sp, sys
 from concurrent.futures import ThreadPoolExecutor
 
 SK = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); FPS = 60; HFV = "0.10.41"; SR = 48000
-SHARED = next((p for p in (os.path.join(os.path.dirname(SK), "reels-shared"), os.path.expanduser("~/.claude/skills/reels-shared")) if os.path.isdir(p)), os.path.join(os.path.dirname(SK), "reels-shared"))      # sounds and music
+SHARED = next((p for p in (os.path.join(os.path.dirname(SK), "reels-shared"), os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "reels-shared")) if os.path.isdir(p)), os.path.join(os.path.dirname(SK), "reels-shared"))      # sounds and music
 CODE = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 # name: (file, loudness of its loudest 50 ms in dBFS, seconds from the file's start to the moment that must land on the action, extra filter)
 SFX = {"hit": ("impact-2", -18, .02, "lowpass=f=170"), "whoosh": ("whoosh_soft", -24, .40, "highpass=f=350"), "swish": ("swish-1", -27, .10, "highpass=f=250"),
        "air": ("whoosh_soft", -36, .30, "highpass=f=1200"), "low": ("impact-1", -25, .02, "lowpass=f=240,afade=t=out:st=0.25:d=0.3,atrim=0:0.56"), "pop": ("pop-1", -28, .01, "anull"),
        "tick": ("tick-1", -32, .01, "anull"), "click": ("tick-2", -28, .01, "highpass=f=500"), "key": ("tick-2", -38, .008, "highpass=f=1400,atrim=0:0.06,afade=t=out:st=0.03:d=0.03"),
        "ding": ("ding-2", -29, .01, "anull"), "shutter": ("shutter", -32, .23, "anull")}
+
+
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
 
 
 def die(m): sys.exit("STOP: " + m)
@@ -54,6 +69,9 @@ def lufs(p):
 
 def hf():
     """One pinned copy of the renderer. Several `npx hyperframes` at once collide while they update themselves."""
+    if os.name == "nt":
+        from reels_runtime import hyperframes_command
+        return hyperframes_command(f"hyperframes@{HFV}")
     for i in range(2):
         for p in glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/hyperframes/package.json")):
             if load(p).get("version") == HFV: return ["node", os.path.join(os.path.dirname(p), "bin", "hyperframes.mjs")]
@@ -61,7 +79,7 @@ def hf():
     die(f"hyperframes {HFV} could not be installed with npx")
 
 
-def where(p): return os.path.abspath(os.path.expanduser(p)) if "/" in p or p.startswith(".") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
+def where(p): return os.path.abspath(os.path.expanduser(p)) if os.path.dirname(p) or "/" in p or p.startswith(".") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
 
 
 def new(project, voice=None):
@@ -95,8 +113,8 @@ def voice():
         save("assets/audio/voice.json", {"dur": round(t, 3), "lines": S, "words": W}); wav("assets/audio/voice.wav", np.zeros(int(t * SR), np.float32)); return print("silent reel,", round(t, 2), "s")
     wf = os.path.splitext(f)[0] + ".words.json"
     if not os.path.exists(wf):
-        from faster_whisper import WhisperModel
-        seg, _ = WhisperModel("small.en", compute_type="int8", cpu_threads=8).transcribe(f, word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names") or None)
+
+        seg, _ = recipe_whisper(8).transcribe(f, language=recipe_language(), word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names") or None)
         save(wf, [[w.word.strip(), round(w.start, 3), round(w.end, 3)] for s in seg for w in s.words])
     A = load(wf); x = pcm(f); hop = SR // 200; db = np.array([20 * np.log10(np.sqrt((x[i:i + hop] ** 2).mean()) + 1e-9) for i in range(0, len(x) - hop, hop)]); db -= np.percentile(db, 95)
     def gap_at(i):
@@ -268,12 +286,12 @@ def render():
 
 def verify():
     import cv2, difflib
-    from faster_whisper import WhisperModel
+
     f = f"renders/{name()}.mp4"; V = load("assets/audio/voice.json"); p = load("out/plan.json"); c = cfg()
     num = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten".split())}; N = lambda s: [num.get(w, w) for w in re.sub(r"[^a-z0-9' ]", "", s.lower().replace("-", " ")).split()]
     def heard():
         if not c.get("voice"): return ["silent reel: no words to check"]
-        got = N(" ".join(s.text for s in WhisperModel("small.en", compute_type="int8", cpu_threads=6).transcribe(f, initial_prompt=c.get("names") or None)[0])); want = N(" ".join(w[0] for w in V["words"]))
+        got = N(" ".join(s.text for s in recipe_whisper(6).transcribe(f, language=recipe_language(), initial_prompt=c.get("names") or None)[0])); want = N(" ".join(w[0] for w in V["words"]))
         return [f"word check: '{' '.join(want[a:b])}' heard as '{' '.join(got[x:y])}'" for t, a, b, x, y in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes() if t != "equal"] or ["every word heard, first to last"]
     def picture():
         cap = cv2.VideoCapture(f); fr = []

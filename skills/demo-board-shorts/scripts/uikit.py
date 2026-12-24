@@ -19,7 +19,7 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from reel_paths import BURNS  # noqa: E402
 
 CLAUDE_PATH = None

@@ -32,7 +32,7 @@ from reel_paths import GFX, FFPROBE, source_info, work_of
 # motion-toolkit (window.AE): the After Effects-style motion layer (~/.claude/skills/motion-toolkit). Inlined into each
 # build so a render keeps the copy it was made with. Empty when the skill isn't installed.
 _SK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-AE_MOTION = [f"{d}/motion-toolkit/ae-motion.js" for d in (_SK, os.path.expanduser("~/.claude/skills"))]
+AE_MOTION = [f"{d}/motion-toolkit/ae-motion.js" for d in (_SK, os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"))]
 def ae_motion_js():
     for p in AE_MOTION:
         if os.path.exists(p): return open(p).read()

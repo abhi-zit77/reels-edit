@@ -1,8 +1,6 @@
 # Sound effects and music
 
-The kit in `~/.claude/skills/reels-shared/kit/` is what every script uses by default. It was made in code
-(`reels-shared/tools/make_sounds.py`), so it is free to use in your videos. If you have licensed sounds or music, swap them in: they will usually
-sound richer. Only use files you have the rights to.
+The default kit lives under `reels-shared/kit/` in the installed collection. It contains the original upstream effects and four instrumental beds generated with Sound for this edition. You can supply existing audio from an authorized local or connected library.
 
 ## Effects library
 

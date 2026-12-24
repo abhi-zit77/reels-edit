@@ -10,9 +10,9 @@ import json, os, subprocess, sys, wave
 
 import numpy as np
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from paths import FFMPEG as FF, FFPROBE as FP, SFX as LIB  # noqa: E402
-MUSIC = os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts/music.py")
+MUSIC = os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts/music.py")
 SR = 48000
 
 

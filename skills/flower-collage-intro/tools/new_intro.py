@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import burn  # noqa: E402
 
 FR = 1001 / 30000
-MUSIC = os.path.expanduser("~/.claude/skills/reels-shared/kit/music/bed-steady.wav")
+MUSIC = os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "reels-shared/kit/music/bed-steady.wav")
 
 
 def run(*a):

@@ -20,7 +20,7 @@ target = pathlib.Path(args[0]).expanduser()
 if not target.is_absolute() and len(target.parts) == 1:
     target = pathlib.Path(os.environ.get("REELS_HOME", "~/reels")).expanduser() / target
 target = target.resolve()
-venv = pathlib.Path("~/.cache/reels-edit/venv/bin/python").expanduser()
+venv = pathlib.Path(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python").expanduser()
 PY = str(venv) if venv.exists() else sys.executable
 opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
 style = opt("--style")
@@ -37,7 +37,7 @@ shutil.copytree(sd / "scenes", target / "src" / "scenes")
 if (sd / "plates.json").exists(): shutil.copy(sd / "plates.json", target / "src" / "plates.json")
 if (sd / "fonts").exists(): shutil.copytree(sd / "fonts", target / "assets" / "fonts", dirs_exist_ok=True)   # fonts HyperFrames doesn't bundle (loud: Anton)
 ae = skill.parent / "motion-toolkit" / "ae-motion.js"      # window.AE, from the motion-toolkit skill installed beside this one
-if not ae.exists(): ae = pathlib.Path("~/.claude/skills/motion-toolkit/ae-motion.js").expanduser()
+if not ae.exists(): ae = (pathlib.Path(os.environ.get("REELS_SKILLS_DIR", "~/.claude/skills")).expanduser() / "motion-toolkit/ae-motion.js")
 if ae.exists(): shutil.copy(ae, target / "assets" / "ae-motion.js")
 else: print("!! motion-toolkit isn't installed: window.AE won't be available in this project")
 name = target.name

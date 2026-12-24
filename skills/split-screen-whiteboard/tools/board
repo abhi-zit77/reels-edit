@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # board <command> <project> ...   (see SKILL.md, or: board help)
-for P in "$REELS_PYTHON" ~/.cache/reels-edit/venv/bin/python; do [ -x "$P" ] && exec "$P" "${0:A:h}/board.py" "$@"; done
+for P in "$REELS_PYTHON" ~/.cache/reels-edit/venv/bin/python; do [ -x "$P" ] && exec "$P" "$(dirname -- "$0")/board.py" "$@"; done
 echo "No Python found. Run install.sh from the reels-edit repo, or set REELS_PYTHON to a Python 3.11+ with faster-whisper, mediapipe, opencv and numpy."; exit 1

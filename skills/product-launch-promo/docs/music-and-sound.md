@@ -52,5 +52,4 @@ loudness line shows the effects track sitting about 20 dB under the voice.
 
 ## Licences
 
-The bundled music and sound effects were made in code for this repo (`reels-shared/tools/make_sounds.py`) and are free to
-use, also in commercial videos. To use your own licensed audio, save wav files under the same names.
+The shared kit includes original Sound music and upstream effects, also in commercial videos. To use your own licensed audio, save wav files under the same names.

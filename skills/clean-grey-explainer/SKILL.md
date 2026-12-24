@@ -1,9 +1,19 @@
 ---
 name: clean-grey-explainer
-description: Make a faceless 9:16 explainer reel (about 50 to 60 seconds) on a flat light-grey page. The narration builds word by word under one floating object at a time: real logos, white cards with soft shadows, browser and phone windows that can play video, thin lines that connect things, with a music bed and quiet UI sounds timed to the picture. Input is an idea or a script, plus a voice file you recorded or made. Use when someone asks for a clean explainer, a faceless explainer reel or short, "explain this tool in a simple animated video", or a how-it-works reel with no camera footage. Not for editing filmed footage, for a launch promo with a big headline and product UI (product-launch-promo), or for news about a feature (feature-news-reel).
+description: >-
+  Make a faceless 9:16 explainer reel (about 50 to 60 seconds) on a flat light-grey page. The narration builds word by word under one floating object at a time: real logos, white cards with soft shadows, browser and phone windows that can play video, thin lines that connect things, with a music bed and quiet UI sounds timed to the picture. Input is an idea or a script, plus a voice file you recorded or made. Use when someone asks for a clean explainer, a faceless explainer reel or short, "explain this tool in a simple animated video", or a how-it-works reel with no camera footage. Not for editing filmed footage, for a launch promo with a big headline and product UI (product-launch-promo), or for news about a feature (feature-news-reel).
 ---
 
 # Clean grey explainer
+
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
 
 One run makes one faceless 9:16 explainer reel in code (HTML and GSAP, rendered with HyperFrames).
 
@@ -15,6 +25,8 @@ the clips inside windows, the 60 fps render and the checks.
 **Out:** `~/reels/<name>/final/<name>.mp4` (1080x1920, 60 fps, about 25 MB), `caption.txt`, `meta.json`, `LICENSES.txt`.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (Linux works too if you install the same tools), Node 22+, `ffmpeg` and `ffprobe` on the PATH, Python 3 with numpy
   (the repo's installer makes `~/.cache/reels-edit/venv`, which `reel.py` uses when it is there).

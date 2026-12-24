@@ -4,6 +4,13 @@ One JSON line per word: {"s", "e", "w"}. REELS_LANG picks the language (en-US de
 model, anything else the multilingual small model. setup.sh puts it in place as $REELS_HOME/_tools/stt2."""
 import json, os, sys
 
+if sys.platform == "win32":
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "reels-shared" / "windows"))
+    from word_times import transcribe
+    transcribe("stt2", sys.argv[1:])
+    raise SystemExit(0)
+
 from faster_whisper import WhisperModel
 
 src, out = sys.argv[1], sys.argv[2]

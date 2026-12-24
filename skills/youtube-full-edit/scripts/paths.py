@@ -14,10 +14,18 @@
 
 ffmpeg and ffprobe come from PATH; HyperFrames runs through npx at a pinned version.
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import json, os, shutil, sys
 
 HOME = os.path.expanduser(os.environ.get("REELS_HOME") or "~/reels")
-SKILLS = os.path.expanduser("~/.claude/skills")
+SKILLS = os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills")
 SHARED = f"{SKILLS}/reels-shared"
 G = os.path.expanduser(os.environ.get("REELS_GFX") or os.environ.get("HF_ROOT") or os.environ.get("G") or f"{HOME}/_graphics")
 LIBRARY = f"{G}/_library"
@@ -28,9 +36,9 @@ MUSIC = os.path.expanduser(os.environ.get("REELS_MUSIC") or f"{SHARED}/kit/music
 BURNS = os.path.expanduser(os.environ.get("REELS_BURNS") or f"{SHARED}/kit/burns/h")
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
-HYPERFRAMES = ["npx", "--yes", "hyperframes@0.10.41"]
+HYPERFRAMES = hf_argv("hyperframes@0.10.41")
 
-_venv = os.path.expanduser("~/.cache/reels-edit/venv/bin/python")
+_venv = os.path.expanduser(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python")
 PYTHON = _venv if os.path.exists(_venv) else sys.executable       # has cv2, numpy, mediapipe, faster-whisper
 
 
@@ -47,3 +55,14 @@ def load_words(work):
     if os.path.exists(a): return [json.loads(l) for l in open(a) if l.strip()]
     if os.path.exists(b): return json.load(open(b))
     raise SystemExit(f"no transcript in {work}: write words.jsonl (stt2) or words.json (transcribe.py) first")
+
+
+def tool_command(name, directory=None):
+    """Return a subprocess argv prefix, including an interpreter when required."""
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command(name)
+    binary = os.path.join(directory or TOOLS, name)
+    if not os.path.isfile(binary):
+        raise SystemExit(f"Missing {binary}: run the style setup script")
+    return [binary]

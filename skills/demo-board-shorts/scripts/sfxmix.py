@@ -9,7 +9,7 @@ gains, then render_reel's -1.5 dBFS lookahead limiter and 60 ms end de-click. Wr
 import json, os, shutil, subprocess, sys
 import numpy as np
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from reel_paths import FFMPEG as FF, SFX as LIB  # noqa: E402
 
 RD = sys.argv[1]

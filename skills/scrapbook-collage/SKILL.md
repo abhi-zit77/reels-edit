@@ -5,6 +5,15 @@ description: Turn a short talking clip (12 to 30 seconds, already cut) into a 9:
 
 # Scrapbook collage
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A dense 9:16 caption edit for a short talking clip, in code (HyperFrames: HTML + GSAP, rendered frame by frame).
 Worked example: `examples/bake-rye/index.html` (18 s, 7 scenes).
 
@@ -22,6 +31,8 @@ Also load the `hyperframes` skill for the render contract (its rules are why the
 - Nothing private readable on screen (a desk monitor, in a plate or a tile).
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (SignPainter is a system font; Caveat is the fallback) with Xcode's command line tools (`swiftc`, for the Apple
   Vision mattes), `ffmpeg`, Node (`npx hyperframes`, 0.10.41 was used) and the Python made by this repo's `install.sh`.
@@ -135,4 +146,4 @@ docs/style.md        the look, piece by piece
 examples/bake-rye/   a whole film to read (see its NOTE.md)
 ```
 
-Music defaults to `reels-shared/kit/music/bed-upbeat.wav`, also made in code.
+Music defaults to `reels-shared/kit/music/bed-upbeat.wav`, an original Sound instrumental.

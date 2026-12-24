@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Real motion blur: the film is rendered at 239.76 fps (8 sub-frames per frame), the middle 4 are averaged
 # (a 180 degree shutter) and one frame in 8 is kept -> 29.97 fps. Footage frames stay sharp (all 4 samples sit
 # inside one source frame); stop-motion scenes stay crisp (their pose only changes every 3 frames). Light grain on top.

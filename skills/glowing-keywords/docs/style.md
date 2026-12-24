@@ -152,7 +152,7 @@ The voice at 1, the music bed at 0.26, effects quiet. Each effect is placed so i
 
 Every `<audio>` needs its own id and a track index that no overlapping clip shares (22-27 for effects).
 Aim for about -14 LUFS with the peak under -1 dBFS (`finish.sh` prints both and takes a gain in dB).
-The sounds and the music beds were made in code (`reels-shared/tools/make_sounds.py`) and are free to use. To use your
+The kit contains upstream sound effects and instrumental beds generated with Sound. To use your
 own licensed files, replace the wavs in the project's `assets/audio` and pass `--music`.
 
 ## Things that break

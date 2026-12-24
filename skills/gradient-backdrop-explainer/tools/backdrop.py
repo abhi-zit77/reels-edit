@@ -14,6 +14,7 @@
   backdrop verify <project>                    words heard, length, loudness, black frames, a strip of every change
   backdrop deliver <project> [folder]          final and a phone preview -> that folder (default: final/), never replacing a file
 """
+from pathlib import Path
 import glob, json, os, re, shutil, subprocess as sp, sys
 from concurrent.futures import ThreadPoolExecutor
 os.environ.update(GLOG_minloglevel="3", TF_CPP_MIN_LOG_LEVEL="3")
@@ -21,11 +22,29 @@ SK = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); sys.path[:0] 
 import footage as fo
 from footage import F, ff, lufs
 HFV = "0.10.41"
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
+
+
 def die(m): sys.exit("STOP: " + m)
 def load(p): return json.load(open(p))
 
 
 def hf():
+    if os.name == "nt":
+        from reels_runtime import hyperframes_command
+        return hyperframes_command(f"hyperframes@{HFV}")
     for i in range(2):
         for p in glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/hyperframes/package.json")):
             if load(p).get("version") == HFV: return ["node", os.path.join(os.path.dirname(p), "bin", "hyperframes.mjs")]
@@ -36,7 +55,7 @@ def hf():
 def place(p):
     """A bare project name lands in $REELS_HOME (~/reels); anything with a slash is used as it is."""
     p = os.path.expanduser(p)
-    return p if "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
+    return p if os.path.dirname(p) or "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
 
 
 def new(project, a):
@@ -89,7 +108,7 @@ def check():
     def b():
         open("work/_box.html", "w").write(re.sub(r"<(video|audio)[^>]*></\1>", "", open("index.html").read()).replace("assets/", "../assets/").replace("</body>", BOX_JS + "</body>"))
         with tempfile.TemporaryDirectory() as d:
-            r = sp.run([os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), "--headless=new", "--disable-gpu", "--allow-file-access-from-files", f"--user-data-dir={d}", "--window-size=1080,1920", "--virtual-time-budget=20000", "--dump-dom", "file://" + os.path.abspath("work/_box.html")], capture_output=True, text=True, timeout=90).stdout
+            r = sp.run([os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), "--headless=new", "--disable-gpu", "--allow-file-access-from-files", f"--user-data-dir={d}", "--window-size=1080,1920", "--virtual-time-budget=20000", "--dump-dom", Path("work/_box.html").resolve().as_uri()], capture_output=True, text=True, timeout=90).stdout
         m = re.search(r'<pre id="out">(.*?)</pre>', r, re.S); return json.loads(m.group(1).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")) if m else None
     with ThreadPoolExecutor(2) as ex: r, B = ex.submit(a), ex.submit(b); r, B = r.result(), B.result()
     d = json.loads(r[r.index("{"):]); E = []
@@ -131,9 +150,9 @@ def sound():
 def hear():
     """What a listener hears, against what was said. Heavy: takes its turn."""
     import difflib
-    from faster_whisper import WhisperModel
+
     norm = lambda s: re.sub(r"[^a-z0-9' ]", "", s.lower().replace("-", " ")).split()
-    m = WhisperModel("small.en", compute_type="int8", cpu_threads=6); got = norm(" ".join(s.text for s in m.transcribe("renders/final.mp4", initial_prompt=load("film.json").get("names_said") or None)[0])); want = norm(" ".join(w[0] for w in load("work/cut.json")["words"]))
+    m = recipe_whisper(6); got = norm(" ".join(s.text for s in m.transcribe("renders/final.mp4", language=recipe_language(), initial_prompt=load("film.json").get("names_said") or None)[0])); want = norm(" ".join(w[0] for w in load("work/cut.json")["words"]))
     d = [f"'{' '.join(want[a:b])}' heard as '{' '.join(got[x:y])}'" for t, a, b, x, y in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes() if t != "equal"]
     print("every word heard" if not d else "word check: " + "; ".join(d))
 

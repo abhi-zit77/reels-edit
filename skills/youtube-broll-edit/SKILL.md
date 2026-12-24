@@ -5,10 +5,21 @@ description: Edits a talking-head YouTube video that cuts away to whatever is be
 
 # YouTube b-roll edit
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 The picture follows the conversation. When someone says "this is the menu page", the viewer is looking at it a beat later. When they say "order by
 noon", that line is already highlighted. When they move on, we are back on their face. It should feel edited by someone who listened.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 A style on top of **youtube-full-edit** (setup, transcript, cut validator, voice chain, renderer, screen captures, sounds, delivery) that reuses
 **youtube-simple-cuts**'s workflow: the base is rendered once and every cutaway is a short clip laid over it, so a 40 minute video still renders in

@@ -14,7 +14,7 @@ Needs stt2 (setup.sh builds it): $REELS_STT2, or $REELS_HOME/_tools/stt2.
 import difflib, hashlib, json, os, re, shutil, statistics, subprocess, sys, tempfile, wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reel_paths import TOOLS, source_info, work_of  # noqa: E402
+from reel_paths import TOOLS, source_info, tool_command, work_of  # noqa: E402
 
 GAP = 12                        # a pause of 12 frames (0.12 s) or more splits phrases
 FR = 1001 / 30000
@@ -24,8 +24,10 @@ def _n(w): return re.sub(r"[^a-z0-9%$']", "", w.lower())
 
 
 def _find_stt2(rd, works):
+    if os.name == "nt" and not os.environ.get("REELS_STT2"):
+        return tool_command("stt2")
     for p in [os.environ.get("REELS_STT2", ""), f"{TOOLS}/stt2", f"{rd}/../tools/stt2"] + [f"{w}/tools/stt2" for w in works]:
-        if p and os.path.isfile(p) and os.access(p, os.X_OK): return p
+        if p and os.path.isfile(p) and os.access(p, os.X_OK): return [p]
     return None
 
 
@@ -96,7 +98,7 @@ def run(rd, segs, words):
             with wave.open(wp, "wb") as o:
                 o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes(raw)
             if os.path.exists(jp): os.remove(jp)
-            subprocess.run([stt2, wp, jp], capture_output=True, env=env)
+            subprocess.run([*stt2, wp, jp], check=True, env=env)
             cache[key] = [[x["w"].strip(), x["s"], x["e"]] for x in map(json.loads, open(jp)) if x["w"].strip()] if os.path.exists(jp) else []
         for j, (w_, s_, e_) in enumerate(cache[key]):
             heard.append((_n(w_), a / 100 + s_, a / 100 + e_, j == 0, onset / 100))

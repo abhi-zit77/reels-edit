@@ -10,7 +10,7 @@ measured per clip, because a fixed threshold sees no silence at all in a noisy r
 import json, os, subprocess, sys
 import numpy as np
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from reel_paths import FFMPEG as FF  # noqa: E402
 
 RD = sys.argv[1]

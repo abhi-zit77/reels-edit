@@ -13,7 +13,7 @@ READ THAT PRINT: a clipped ending or a leaked word shows there. Fix it by moving
 import json, os, subprocess, sys, tempfile, wave, numpy as np
 FR = 1001 / 30000; SR = 48000; SNAP = .22; GAP = .5; KEEP = .3
 CHAIN = "highpass=f=70:p=2,acompressor=threshold=-24dB:ratio=2:attack=20:release=250:knee=4:makeup=1"
-PY = os.path.expanduser("~/.cache/reels-edit/venv/bin/python"); PY = PY if os.path.exists(PY) else sys.executable; TR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "reels-shared/tools/transcribe.py")
+PY = os.path.expanduser(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python"); PY = PY if os.path.exists(PY) else sys.executable; TR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "reels-shared/tools/transcribe.py")
 ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 def rd(p):
     n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip().strip(","))

@@ -5,10 +5,21 @@ description: Edits a long talking video so it still feels raw. The person fills 
 
 # YouTube simple cuts
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 Someone talking, edited only enough to respect the viewer's time. It should feel like sitting across the table from them. Anything added has to
 show proof (an article, a homepage, a comment), not decorate.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 This is a style on top of **youtube-full-edit**: same setup, transcript, cut validator, voice chain, renderer and delivery. Install that skill,
 run its `scripts/setup.sh` once, and read its `SKILL.md` and `reference/pipeline.md`. macOS, `ffmpeg`, Node and this repo's Python environment

@@ -7,6 +7,13 @@ Words keep their punctuation ("cats.") so sentence ends can be found.
 """
 import json, sys, argparse
 
+if sys.platform == "win32":
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "reels-shared" / "windows"))
+    from word_times import transcribe
+    transcribe("podcast-words", sys.argv[1:])
+    raise SystemExit(0)
+
 ap = argparse.ArgumentParser()
 ap.add_argument("audio"); ap.add_argument("out")
 ap.add_argument("--model", default="small.en")

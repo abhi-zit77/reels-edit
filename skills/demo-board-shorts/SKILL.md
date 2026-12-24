@@ -5,6 +5,15 @@ description: Edit scripted to-camera takes into a 9:16 short where every "how to
 
 # Demo board shorts
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 Scripted takes, cut tight and built as one continuous piece of motion. What the speaker explains is shown as a working demo, on the word they say it.
 
 It runs on two other skills, so read them for the parts this one doesn't change:
@@ -12,6 +21,8 @@ It runs on two other skills, so read them for the parts this one doesn't change:
 - **paper-pop-out** (`SKILL.md`): `PaperReel`, the paper, the fonts, the caption looks and the head cut-out.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - **macOS** (the cut-out uses Apple Vision), Node 22+, ffmpeg, and the Xcode command line tools.
 - From this repo: `long-video-to-reels` (run its `scripts/setup.sh` once), `paper-pop-out`, `motion-toolkit` and `reels-shared`.

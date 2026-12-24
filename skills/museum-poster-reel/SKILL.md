@@ -5,11 +5,22 @@ description: Make a faceless 9:16 reel of about 15 seconds that looks like a set
 
 # Museum poster reel
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A 14.8 second narrated reel, 1080x1920, 30 fps, no speaker on screen. It is one finished film you copy and make your
 own: six lines, six posters, five changes, every word on the frame it is spoken. The script inside is an invented
 example about returning phone calls.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS or Linux, `ffmpeg`, Node (for `npx`), and the Python environment from this repo's `install.sh`:
   `PY=~/.cache/reels-edit/venv/bin/python`
@@ -121,4 +132,4 @@ template/assets/         pictures, paper, grain, fonts             tools/sheets.
 licences/                the fonts' licences                       tools/prep_images.py, tools/bake.py    your own objects
 ```
 
-The sounds and music beds in `reels-shared` were made in code and are free to use. Swap in your own licensed files if you like.
+The shared kit contains original upstream effects and Sound-generated music beds. Swap in your own licensed files if you like.

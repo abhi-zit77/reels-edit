@@ -12,6 +12,14 @@ so the browser, phone, flipbook or film strip in a scene plays real moving video
 
 Run it after the real voice is in and the scenes are final: every later change to the scenes means running it again.
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import json, pathlib, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -34,7 +42,7 @@ draft = root / "renders" / "draft.mp4"
 if "--reuse" not in sys.argv or not draft.exists():
     (root / "renders").mkdir(exist_ok=True)
     print("plates: rendering the draft to cut from ...")
-    r = subprocess.run(["npx", "--yes", HF, "render", "-q", "draft", "-o", str(draft)], cwd=root, capture_output=True, text=True)
+    r = subprocess.run([*hf_argv(HF), "render", "-q", "draft", "-o", str(draft)], cwd=root, capture_output=True, text=True)
     if r.returncode != 0 or not draft.exists(): print((r.stdout or "")[-2000:], (r.stderr or "")[-2000:]); sys.exit("!! draft render failed")
 
 # stretches of the draft that show no clip or still

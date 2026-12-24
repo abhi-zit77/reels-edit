@@ -2,6 +2,13 @@
 # setup.sh: one-time setup for the YouTube skills. Safe to run again; it rebuilds the tools.
 # Compiles the Swift tools into $REELS_HOME/_tools and makes the workspace folders.
 # Needs macOS, the Xcode command line tools (swiftc), Node (npx), ffmpeg and Python 3.
+# The Windows installer provisions the project environment. Native helpers run through run.py.
+if [[ "$OS" == "Windows_NT" ]]; then
+  echo "Windows uses install.ps1 for setup and run.py native for these helpers."
+  [[ -n "$REELS_RUNNER" && -f "$REELS_RUNNER" ]] || exit 1
+  "$REELS_PY" "$REELS_RUNNER" --help
+  exit
+fi
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RH="${REELS_HOME:-$HOME/reels}"

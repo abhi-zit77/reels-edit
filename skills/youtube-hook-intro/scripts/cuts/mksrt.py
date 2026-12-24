@@ -2,15 +2,15 @@
 fix.json corrects names and brands it mishears: [["regular expression", "right spelling"], ...], case ignored.
 It also writes OUT.words.json, to compare with the words the cut list expects."""
 import sys, json, subprocess, os, re, tempfile
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
-from paths import FFMPEG as FF, tool
-STT = tool("stt2")
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
+from paths import FFMPEG as FF, tool_command
+STT = tool_command("stt2")
 if len(sys.argv) < 3: sys.exit(__doc__)
 FIX = [(r"\b1st\b", "first"), (r"\b2nd\b", "second"), (r"\b3rd\b", "third")] + (json.load(open(sys.argv[3])) if len(sys.argv) > 3 else [])
 vid, out = sys.argv[1:3]
 tmp = tempfile.mkdtemp(); wav, jl = f"{tmp}/a.wav", f"{tmp}/a.jsonl"
 subprocess.run([FF, "-v", "error", "-y", "-i", vid, "-vn", "-ac", "1", "-ar", "16000", wav], check=True)
-subprocess.run([STT, wav, jl], capture_output=True)
+subprocess.run([*STT, wav, jl], capture_output=True)
 Wd = [json.loads(l) for l in open(jl)]
 json.dump(Wd, open(out.replace(".srt", ".words.json"), "w"))
 caps, cur = [], []

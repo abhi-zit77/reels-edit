@@ -8,6 +8,14 @@ editing timeline built from the film's own page (its scenes, burns, words, voice
 --icon   a small SVG placed before the marked word (a logo).
 Colours and the title font come from look.json "reel": {"bg","ink","sub","accent"}.  Writes renders/before-after.mp4.
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import argparse, html, json, pathlib, re, shutil, subprocess, sys
 import numpy as np
 
@@ -127,7 +135,7 @@ tl.fromTo("#dim",{{scaleX:1}},{{scaleX:0,transformOrigin:"100% 50%",duration:{D}
 tl.set({{}},{{}},{D});window.__timelines=window.__timelines||{{}};window.__timelines["main"]=tl;}})();</script></body></html>'''
 (ba / "index.html").write_text(out); (ba / "hyperframes.json").write_text(json.dumps({"paths": {"assets": "assets"}, "media": {"autoProxy": True}})); (ba / "meta.json").write_text(json.dumps({"id": "ba", "name": "ba"}))
 (d / "qa").mkdir(exist_ok=True); snap = d / "qa" / "ba_snap"; shutil.rmtree(snap, ignore_errors=True)
-sh("npx", "--yes", a.hf, "snapshot", ba, "--at", f"{D * 0.3:.2f},{D * 0.7:.2f}", "--no-end", "-o", snap)
+sh(*hf_argv(a.hf), "snapshot", ba, "--at", f"{D * 0.3:.2f},{D * 0.7:.2f}", "--no-end", "-o", snap)
 ps = sorted(p for p in snap.glob("*.png") if "contact" not in p.name)
 if ps: sh(FF, "-v", "error", "-y", "-i", ps[0], "-i", ps[-1], "-filter_complex", "[0][1]hstack,scale=1080:-2", "-q:v", "3", d / "qa" / "before-after.jpg")
-sh("npx", "--yes", a.hf, "render", ba, "-o", d / "renders" / "before-after.mp4", "-f", fps, "-q", "draft" if a.draft else "delivery", "--quiet")
+sh(*hf_argv(a.hf), "render", ba, "-o", d / "renders" / "before-after.mp4", "-f", fps, "-q", "draft" if a.draft else "delivery", "--quiet")

@@ -6,7 +6,7 @@ In sync -> the clear spikes sit at offset 0."""
 import json, os, subprocess, sys
 import numpy as np
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from paths import FFMPEG as FF
 video, edl_p, start = sys.argv[1], sys.argv[2], int(sys.argv[3])
 FPS = 30000 / 1001

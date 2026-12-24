@@ -1,0 +1,14 @@
+# Python 3.11 or 3.12 x64. MediaPipe uses the legacy Solutions APIs in the style recipes.
+# Install one OpenCV distribution: contrib also contains the core cv2 module.
+faster-whisper>=1.2,<2
+av>=15,<17
+mediapipe==0.10.21
+opencv-contrib-python>=4.8,<4.12
+numpy>=1.26,<2
+scipy>=1.11,<1.18
+pillow>=10,<14
+fonttools>=4,<5
+brotli>=1,<2
+onnxruntime>=1.18,<2
+tesserocr>=2.9,<3
+PyYAML>=6,<7

@@ -5,6 +5,15 @@ description: Turn 10 to 45 seconds of a podcast, interview or talking video into
 
 # Podcast clip styles
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 You turn a moment from a podcast or talking video into a short designed film. 16:9 by default, 9:16 when asked. The
 skill gives you a small kit (one camera over a board of scenes, type that lands on the spoken word, drawn marks,
 sounds placed on their loudest point, real motion blur), a method, and six finished films to copy or read.
@@ -15,6 +24,8 @@ where one turns red. A caption with a highlighted keyword is not a picture idea.
 layouts and nobody would notice, redo one.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS or Linux, `ffmpeg`, Node (for `npx`), and the Python environment this repo's `install.sh` sets up.
   `python3 clip.py doctor` checks everything. `clip.py` switches to that Python by itself.
@@ -135,6 +146,6 @@ docs/                   METHOD, LOOK, KIT, PRINCIPLES, IMAGES, CHECKLIST
 $REELS_HOME/<name>/     one film: project.json, look.json, film.py, film.js, assets/, work/, qa/, renders/, final/
 ```
 
-The sounds, music beds and film burns in `reels-shared` were made in code and are free to use. Swap in your own
+The shared kit includes upstream sound effects, film burns and four original Sound beds. Swap in your own
 licensed files whenever you like. `clip.py music` takes a path. For a sound of your own, put the wav in the project's
 `assets/audio` and tell the film where it peaks: `f.sfxmeta["door"] = {"peak": 0.2, "dur": 0.6}`, then `f.sfx("door", 3.4)`.

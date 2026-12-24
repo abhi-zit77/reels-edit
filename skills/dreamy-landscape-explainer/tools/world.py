@@ -4,7 +4,7 @@
    --draft: 540 px wide, a few seconds, for choosing colours and placement.
    --regrade: only light, colour and softness changed: reuse the picture Blender made last time, if it is still in the temp folder."""
 import json, os, subprocess as sp, sys, tempfile
-SK = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); BL = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
+SK = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); BL = os.environ.get("BLENDER", "blender" if os.name == "nt" else "/Applications/Blender.app/Contents/MacOS/Blender")
 def silk(R, W):
     """The odd one out: dark folded silk with a thin measuring grid."""
     import cv2, numpy as np
@@ -29,7 +29,10 @@ def main(a):
     sp.run([sys.executable, f"{SK}/tools/clouds.py", p, T], check=True); raw = f"{T}/raw{W}.png"
     if os.path.exists(raw) and "--regrade" not in a: os.remove(raw)
     if "--regrade" in a and os.path.exists(raw): r = None                  # only the soft focus, light and darkness changed: keep the picture Blender made
-    else: r = sp.run([BL, "-b", "-P", f"{SK}/tools/world_blender.py", "--", p, raw, str(W), "24" if draft else "64", T], capture_output=True, text=True)
+    else:
+        r = sp.run([BL, "-b", "--python-exit-code", "1", "-P", f"{SK}/tools/world_blender.py", "--", p, raw, str(W), "24" if draft else "64", T], capture_output=True, text=True, errors="replace")
+        if r.returncode:
+            sys.exit("Blender render failed\n" + (r.stdout + r.stderr)[-2000:])
     if not os.path.exists(raw): sys.exit("STOP: Blender made no picture\n" + (r.stdout + r.stderr)[-1500:])
     x = cv2.imread(raw).astype(np.float32) / 255; k = W / 1080
     x = cv2.GaussianBlur(x, (0, 0), R.get("soft", 3.2) * k)                                                   # never tack sharp: the UI on top is the sharp thing

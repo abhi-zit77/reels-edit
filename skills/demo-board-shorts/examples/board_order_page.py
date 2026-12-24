@@ -11,8 +11,8 @@ import os, sys
 #   Open your site, click share, and copy the link. | Then pick how people pay, how they collect, and what day it is
 #   ready. | The next order shows up here, and your customer gets a text. | Comment the word order and I will send you
 #   the checklist.
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/paper-pop-out/scripts"))
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/demo-board-shorts/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "paper-pop-out/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "demo-board-shorts/scripts"))
 from paperkit import PaperReel, react
 from uikit import UI, Flow, Board, ico, phone, lock, ios, chat, site, CURSOR_SVG
 from fxkit import FXKit

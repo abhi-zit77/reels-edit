@@ -12,8 +12,9 @@ then rewrite the block marked YOUR HOOK. Run as it is, it builds the invented ba
     python3 hook.py --snap 1,3.5,9   stills and a contact sheet
     python3 hook.py --render         gfx/video.mp4 in 4K, no sound (SKILL.md, step 8 adds it)
 """
+from pathlib import Path
 import json, os, subprocess, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from ytkit import Comp
 from flowkit import Flow, Words
 from paths import HOME
@@ -22,13 +23,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 opt = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
 args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] != "--snap"]
 RD = os.path.abspath(args[0]) if args else HERE if os.path.exists(f"{HERE}/words.json") else f"{HOME}/hook-example"
-SRC = RD if os.path.exists(f"{RD}/words.json") else os.path.expanduser("~/.claude/skills/youtube-hook-intro/scripts/example")
+SRC = RD if os.path.exists(f"{RD}/words.json") else os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-hook-intro/scripts/example")
 P = f"{RD}/gfx"                                       # index.html goes here, next to the base clip base.mp4
 SHOTS = f"{RD}/screens"                               # the b-roll captures, 16:9 PNGs
 os.makedirs(P, exist_ok=True); os.makedirs(SHOTS, exist_ok=True)
 if SRC != RD and not os.path.exists(f"{SHOTS}/list.png"):          # the example's sample screens
     for name in ("orders", "board", "list"):
-        subprocess.run(["node", os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts/capture.mjs"), f"file://{SRC}/screens.html", f"{SHOTS}/{name}.png",
+        subprocess.run(["node", os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts/capture.mjs"), (Path(SRC) / "screens.html").resolve().as_uri(), f"{SHOTS}/{name}.png",
                         "--w", "1600", "--h", "900", "--clip", f"#{name}"], check=True, stdout=subprocess.DEVNULL)
 
 FIX = {"1200": "1,200"}                               # spellings for the screen, heard -> shown

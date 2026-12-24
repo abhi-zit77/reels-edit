@@ -3,8 +3,8 @@ import os, sys
 # demo-board-shorts: one board under the speaker's camera, the board camera flies scene to scene along lines, the
 # speaker is on screen about 70% of the time, and every jump cut sits inside a state change. Read SKILL.md first;
 # whole worked reels are in ../examples/.
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/paper-pop-out/scripts"))
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/demo-board-shorts/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "paper-pop-out/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "demo-board-shorts/scripts"))
 from paperkit import PaperReel, react
 from uikit import UI, Flow, Board, ico, app_icon, claude_mark, phone, lock, ios, chat, site, quote_calc, E
 

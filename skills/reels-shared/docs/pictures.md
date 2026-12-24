@@ -4,6 +4,8 @@ Every style can make the pictures it needs. The style's `SKILL.md` says what to 
 
 ## Which way
 
+**Codex on Windows.** Use the connected ImageGen tool for newly illustrated B-roll. Build each prompt with the Windows guide's shot brief, register the returned file in the edit, then inspect it in the final crop. Use the keyed clients below only when the operator chooses that service. [Windows workflow](../../../WINDOWS.md)
+
 1. **`tools/picture.py`**, when `picture.py check` says a key is ready. It uses the person's own Gemini or OpenAI key.
 2. **An image tool already connected to Claude** (an MCP server for an image service). Ask it for the same shape, size and look, save the file in
    the project, and note it in `credits.json`.

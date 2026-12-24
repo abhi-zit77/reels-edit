@@ -19,9 +19,9 @@ import path from "node:path";
 
 // puppeteer-core comes with HyperFrames: look in $HF_ROOT or $REELS_HOME, then in the npx cache.
 function loadPuppeteer() {
-  const npx = path.join(os.homedir(), ".npm/_npx");
+  const npx = path.join(process.env.npm_config_cache || path.join(os.homedir(), ".npm"), "_npx");
   const cached = fs.existsSync(npx) ? fs.readdirSync(npx).map(d => path.join(npx, d)) : [];
-  for (const d of [process.env.HF_ROOT, process.env.REELS_HOME, path.join(os.homedir(), "reels"), ...cached]) {
+  for (const d of [...(process.env.PUPPETEER_DIR ? [path.dirname(process.env.PUPPETEER_DIR)] : []), process.env.HF_ROOT, process.env.REELS_HOME, path.join(os.homedir(), "reels"), ...cached]) {
     if (d && fs.existsSync(path.join(d, "node_modules/puppeteer-core"))) return createRequire(path.join(d, "package.json"))("puppeteer-core");
   }
   console.error("puppeteer-core not found. Run `npx --yes hyperframes@0.10.41 --version` once, or `npm install puppeteer-core` in ~/reels.");

@@ -1,9 +1,19 @@
 ---
 name: product-launch-promo
-description: Make a faceless 9:16 promo reel (45 to 60 seconds) for one tool, product or feature launch. The narration builds as a big headline at the top, one hero word per sentence huge in orange, and under it the product's screens assemble themselves to show the claim: cards flying in on springs, connector lines, rolling numbers, lists reordering, a cursor pressing buttons, on a 3D stage the camera moves through. The ground flips between warm light and graphite. Input is the product with its real facts and logo, plus a voice file. Use for a product promo, a launch reel, or a faceless reel about a new tool with its UI on screen. Not for editing filmed footage, the calmer grey explainer (clean-grey-explainer), news explainers (feature-news-reel) or 16:9 demos (saas-product-demo).
+description: >-
+  Make a faceless 9:16 promo reel (45 to 60 seconds) for one tool, product or feature launch. The narration builds as a big headline at the top, one hero word per sentence huge in orange, and under it the product's screens assemble themselves to show the claim: cards flying in on springs, connector lines, rolling numbers, lists reordering, a cursor pressing buttons, on a 3D stage the camera moves through. The ground flips between warm light and graphite. Input is the product with its real facts and logo, plus a voice file. Use for a product promo, a launch reel, or a faceless reel about a new tool with its UI on screen. Not for editing filmed footage, the calmer grey explainer (clean-grey-explainer), news explainers (feature-news-reel) or 16:9 demos (saas-product-demo).
 ---
 
 # Product launch promo
+
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
 
 One run makes one faceless 9:16 promo reel in code (HTML and GSAP, rendered with HyperFrames). `docs/style.md` is the
 whole style on one page: read it first.
@@ -17,6 +27,8 @@ the 60 fps render and the checks.
 **Out:** `~/reels/<name>/final/<name>.mp4` (1080x1920, 60 fps, about 20 MB), `caption.txt`, `meta.json`, `LICENSES.txt`.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (Linux works too if you install the same tools), Node 22+, `ffmpeg` and `ffprobe` on the PATH, Python 3 with numpy
   (the repo's installer makes `~/.cache/reels-edit/venv`, which `reel.py` uses when it is there).

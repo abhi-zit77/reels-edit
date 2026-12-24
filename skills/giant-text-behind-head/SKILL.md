@@ -5,9 +5,20 @@ description: Turn a 12 to 30 second talking clip into a fast 9:16 reel with one 
 
 # Giant text behind the head
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 Worked example: `examples/cold-oven/` (18.8 s, nine scenes). Read `docs/style.md` before writing any scene.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS: Apple Vision makes the cutout, so Xcode's command line tools (`swiftc`) are needed, plus ffmpeg and Node 22 or newer.
 - `install.sh` from this repo makes the Python environment (`~/.cache/reels-edit/venv`); `REELS_PYTHON` points the tool at another one.
@@ -74,5 +85,5 @@ assets/          fonts (open licence), sounds, the music bed
 examples/        cold-oven: a made-up reel with reel.json, scenes.py, word times, notes
 ```
 
-The sounds and the music were made in code for this repo and are free to use. To use your own licensed files, keep the same names, or point `music.file` in `reel.json` at your track.
+The Windows kit includes Sound instrumental beds and the upstream effects. To use your own licensed files, keep the same names, or point `music.file` in `reel.json` at your track.
 The type is part of the look: do not swap the drawn tall letters for Anton or another stock font.

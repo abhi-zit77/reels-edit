@@ -5,6 +5,15 @@ description: Turns a short cut of someone talking to camera (10 to 30 seconds, a
 
 # Flower collage intro
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A dense collage edit for a short talking clip, made in code (HyperFrames: HTML + GSAP, rendered frame by frame), and a
 9:16 before/after reel that shows it off. Worked example: `examples/bike-shop/index.html` (18.6 s, 9 scenes) and
 `examples/bike-shop/reel.html`.
@@ -15,6 +24,8 @@ the transition and sound rules, the kit helpers and the things that break.
 Also load the `hyperframes` skill for the render contract (its rules are why the kit is shaped the way it is).
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS with Xcode's command line tools (`swiftc`). The cutouts use Apple Vision, and `prep.py` builds its helpers once into
   `~/.cache/flower-collage-intro`.
@@ -145,8 +156,7 @@ docs/style.md        the look, piece by piece
 examples/bike-shop/  a whole film and its reel page, as written by hand
 ```
 
-The sounds, burns and music beds are made in code (`reels-shared/tools/make_sounds.py`, `make_burns.py`) and free to
-use. Swap in your own licensed files if you have them: replace the wavs in `assets/sfx` under the same names, and pass
+The shared kit contains upstream effects and burns, and original Sound beds. Swap in your own licensed files if you have them: replace the wavs in `assets/sfx` under the same names, and pass
 `--music file.wav` (or `--no-music`) to `new_intro.py`.
 
 To change the colour: regenerate the flowers with

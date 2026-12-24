@@ -44,7 +44,7 @@ Full texts: [`licenses/OFL-1.1.txt`](licenses/OFL-1.1.txt) and [`licenses/Apache
 
 ## Sound, music and film burns
 
-Made in code for this repo (`skills/reels-shared/tools/make_sounds.py` and `make_burns.py`, and the small sound scripts in a few skills). MIT, like the rest.
+The upstream sound effects and silent film-burn graphics retain their original MIT notice. This fork's four instrumental beds were generated for the Windows edition with OpenAI Sound. The copies named `bed-upbeat.wav`, `bed-calm.wav`, `bed-steady.wav` and `bed-warm-pulse.wav` in individual style folders match their shared counterparts. See [soundtrack credits](skills/reels-shared/kit/music/CREDITS.md).
 
 ## Pictures
 

@@ -6,7 +6,7 @@ Builds on raw_kit (inserts over a render.swift base, punches from head jumps) an
   - scene(): a full-frame product scene (click_demo, screen_change, count_up)
   - side(): a figure or line in the column opposite the face, with the camera reframing to make room
 
-    import sys, os; sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-broll-edit/scripts"))
+    import sys, os; sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-broll-edit/scripts"))
     from broll_kit import BrollEdit
     e = BrollEdit(WORK, P_ROOT); e.punches()
     t = e.w.at("this is the menu page")
@@ -23,7 +23,7 @@ All times are EDITED seconds. In scene()/side() options, any key starting with "
 converted to the insert's local clock for you. Style rules: ../reference/style.md.
 """
 import os, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-simple-cuts/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-simple-cuts/scripts"))
 from raw_kit import RawEdit
 from inserts import Insert
 from screenkit import Screen

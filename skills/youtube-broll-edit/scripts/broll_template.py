@@ -8,7 +8,7 @@ For your video: copy it to <project>/work/build.py, delete the example branch, a
 youtube-simple-cuts/scripts/raw_template.py (base_t0).
 """
 import json, os, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-broll-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-broll-edit/scripts"))
 from broll_kit import BrollEdit
 
 if len(sys.argv) > 1 and not sys.argv[1].startswith("--"):

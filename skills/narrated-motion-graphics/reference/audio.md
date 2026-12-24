@@ -42,7 +42,7 @@ track. Say in the report if the film has none.
 
 ## Music
 
-- `~/.claude/skills/reels-shared/kit/music/` has four beds made in code and free to use: `bed-calm.wav` and
+- `~/.claude/skills/reels-shared/kit/music/` has four original Sound beds: `bed-calm.wav` and
   `bed-warm-pulse.wav` suit the soft style, `bed-steady.wav` and `bed-upbeat.wav` the loud one. They are even beds:
   use `music_bed`, not anchors. To cover the film (`-t` = film length + 1):
   `ffmpeg -stream_loop -1 -i ~/.claude/skills/reels-shared/kit/music/bed-calm.wav -t 50 work/music-edit.wav`

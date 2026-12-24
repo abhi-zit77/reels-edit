@@ -20,7 +20,7 @@ import path from "node:path";
 // puppeteer-core comes with HyperFrames: a node_modules in the graphics folder, or the copy npx keeps in its cache.
 const GFX = process.env.REELS_GFX || path.join(process.env.REELS_HOME || path.join(os.homedir(), "reels"), "_graphics");
 function findPuppeteer() {
-  const npx = path.join(os.homedir(), ".npm/_npx"), dirs = [GFX];
+  const npx = path.join(process.env.npm_config_cache || path.join(os.homedir(), ".npm"), "_npx"), dirs = [GFX, ...(process.env.PUPPETEER_DIR ? [path.dirname(process.env.PUPPETEER_DIR)] : [])];
   try { dirs.push(...fs.readdirSync(npx).map(d => path.join(npx, d))
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)); } catch {}
   for (const d of dirs) {

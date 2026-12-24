@@ -5,6 +5,15 @@ description: Edits long talking videos (courses, breakdowns, tutorials) in a cle
 
 # YouTube split captions (course style)
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 One look for a whole long-form video: a dense intro of 30 to 50 seconds, then a calmer body made of the same parts. `docs/style.md` holds the
 measurements and the reasons. Read it before planning.
 
@@ -16,6 +25,8 @@ python3 ~/.claude/skills/youtube-split-captions/examples/coffee-shop/body.py    
 ```
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (Apple Vision finds the face, on-device speech recognition), `swiftc` from Xcode's command line tools, Node, `ffmpeg` on PATH, and this
   repo's Python environment.
@@ -97,7 +108,7 @@ time) and `plan_comp.json` (composition time) next to `edit_audio.wav`. Start on
 - Three or four burns per intro. No glows, no gradients on text, no small labels above lines, no tracked capitals.
 - Real logos only: `python3 ~/.claude/skills/long-video-to-reels/scripts/fetch_logo.py <name>` saves one to `~/reels/_graphics/_library/logos/`. One orange
   item per view. Change the colour with `OR` in `engine/courseintro.py`.
-- The burns, sounds and music are made in code and free to use. To use your own licensed files, set `REELS_BURNS`, `SFX_LIB` or pass another track.
+- The kit includes upstream burns and effects and four original Sound beds. To use your own licensed files, set `REELS_BURNS`, `SFX_LIB` or pass another track.
 
 ## Making pictures
 

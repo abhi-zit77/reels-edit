@@ -5,11 +5,22 @@ description: Turn a short talking clip (10 to 30 seconds, already cut, 16:9) int
 
 # Chrome serif text
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A 9:16 edit of a short talking clip, in code (HyperFrames: one HTML page whose every frame is a function of time). You edit one
 file, `plan.json`; the tools build the page, the cutout and the sound. The look and every field of the plan are in
 `docs/style.md`: read it before planning. Load the `hyperframes` skill for the render contract.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS with Xcode's command line tools (`swiftc`, for the Apple Vision mattes), `ffmpeg`, Node (`npx hyperframes`, 0.10.41
   was used) and the Python made by this repo's `install.sh`.
@@ -87,4 +98,4 @@ docs/style.md          the look and every field of plan.json
 examples/bake-bread/   the 18 s example plan
 ```
 
-Music defaults to `reels-shared/kit/music/bed-warm-pulse.wav`, also made in code.
+Music defaults to `reels-shared/kit/music/bed-warm-pulse.wav`, an original Sound instrumental.

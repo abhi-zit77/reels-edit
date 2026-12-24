@@ -7,7 +7,7 @@
 """
 import os, sys
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-split-captions/engine"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-split-captions/engine"))
 from courseintro import Intro, WIDE, TIGHT  # noqa: E402
 from demo import project, finder  # noqa: E402
 

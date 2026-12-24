@@ -10,7 +10,7 @@ Writes <work>/demo/plan.json (camera moves and SFX for render.swift) and <projec
 Optional: <work>/voice_env.json {"t0", "fps", "v": [0..1]} for the waveform, else <work>/env.txt is used, else a made-up voice.
 """
 import json, math, os, re, shutil, sys
-sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts")]
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts")]
 from paths import LOGOS
 from screenkit import Screen, kit as screen_kit
 if len(sys.argv) < 3: sys.exit(__doc__)

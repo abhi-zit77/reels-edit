@@ -8,7 +8,7 @@ import os, sys
 #  Google Docs, Google Sheets and QuickBooks. We built one order board. It managed the phone, it managed all of the
 #  schedule and the Zoom calls. So you go from only 20 orders a week to now 90 a week. Imagine that."
 # Plan one visual per spoken line, then check the pacing line build() prints.
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/paper-pop-out/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "paper-pop-out/scripts"))
 from paperkit import PaperReel, react
 
 RD, P = sys.argv[1], sys.argv[2]

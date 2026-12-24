@@ -2,6 +2,13 @@
 # setup.sh: one-time setup for long-video-to-reels (paper-pop-out and demo-board-shorts use it too). Safe to run again.
 # Builds the small Swift tools into $REELS_HOME/_tools (default ~/reels/_tools).
 # Needs the Xcode command line tools (swiftc), Node 22+, Python 3 and ffmpeg.
+# The Windows installer provisions the project environment. Native helpers run through run.py.
+if [[ "$OS" == "Windows_NT" ]]; then
+  echo "Windows uses install.ps1 for setup and run.py native for these helpers."
+  [[ -n "$REELS_RUNNER" && -f "$REELS_RUNNER" ]] || exit 1
+  "$REELS_PY" "$REELS_RUNNER" --help
+  exit
+fi
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RH="${REELS_HOME:-$HOME/reels}"

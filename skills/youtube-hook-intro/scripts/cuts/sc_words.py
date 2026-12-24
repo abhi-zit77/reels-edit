@@ -1,6 +1,6 @@
 """sc_words.py <part>: words.json (edit times, re-timed from the audio) and cuts.json for the edl safecut wrote"""
 import sys, os, json, re
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from sc_lib import *
 import retime
 part = sys.argv[1]; RD = f"{W}/{part}"

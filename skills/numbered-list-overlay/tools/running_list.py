@@ -10,6 +10,7 @@
   list verify <project>                words, loudness, black frames, safe area, face clearance, swap timing
   list deliver <project> [folder]      the film and a phone preview -> that folder (default: final/); never replaces a file
 """
+from pathlib import Path
 import os
 os.environ.update(GLOG_minloglevel="3", TF_CPP_MIN_LOG_LEVEL="3")
 import json, re, shutil, subprocess as sp, sys, glob, tempfile
@@ -24,12 +25,27 @@ RISE, RISE_D, FADE_D, R = 64, .41, .29, 18  # card move: 64 px up on a cubic eas
 HEAD, TAIL = .12, .20                     # the swap lands .12 s before the word; the take runs .20 s past the last one
 SHUTTER, SUB = .5, 8                      # half a frame of real motion blur, from 8 looks
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-DF = os.path.expanduser("~/.cache/deepfilternet-venv/bin/deepFilter")
+DF = os.environ.get("REELS_DEEPFILTER") or os.path.expanduser("~/.cache/deepfilternet-venv/bin/deepFilter")
 CODE = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 VOICE = ("highpass=f=80:p=2,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3800:t=q:w=0.9:g=2,deesser=i=0.25,"
          "acompressor=threshold=-26dB:ratio=2.6:attack=8:release=140:makeup=2")
 DEFAULT = {"title": "", "items": [], "clips": {}, "speed": 1.08, "accent": "#eea963", "grade": "", "frame": None, "list": {}, "card_y": None,
            "music": {"file": "SKILL/assets/music/bed-warm-pulse.wav", "from": 0, "lufs": -28}, "names_said": ""}
+
+
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
 
 
 def out(*a): return sp.run([str(x) for x in a], capture_output=True, text=True)
@@ -42,7 +58,7 @@ def save(p, o, **k): json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=F
 def place(p):
     """A bare project name lands in $REELS_HOME (~/reels); anything with a slash is used as it is."""
     p = os.path.expanduser(p)
-    return p if "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
+    return p if os.path.dirname(p) or "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
 
 
 def cfg():
@@ -74,7 +90,7 @@ def new(project, clips):
 
 
 def listen():
-    from faster_whisper import WhisperModel, BatchedInferencePipeline
+    from faster_whisper import BatchedInferencePipeline
     c = cfg()
 
     def clean(n):
@@ -88,15 +104,19 @@ def listen():
             d = f"cut/df_{n}"; os.makedirs(d, exist_ok=True); r = out(DF, one, "--atten-lim", "14", "-o", d); g = glob.glob(d + "/*.wav")
             if not g: die("DeepFilterNet failed: " + r.stderr[-300:])
             shutil.move(g[0], o); shutil.rmtree(d)
+        elif os.name == "nt":
+            from reels_runtime import native_command
+            print("  cleaning the voice with RNNoise")
+            sp.run([*native_command("isolate"), one, o, "70"], check=True)
         else: shutil.move(one, o); print("  no DeepFilterNet here: room noise left in")
         for f in (raw, one):
             if os.path.exists(f): os.remove(f)
     with ThreadPoolExecutor(3) as ex: list(ex.map(clean, c["clips"]))
     todo = [n for n in c["clips"] if not os.path.exists(f"cut/{n}.words.json")]
     if todo:
-        m = BatchedInferencePipeline(WhisperModel("small.en", compute_type="int8", cpu_threads=8))
+        m = BatchedInferencePipeline(recipe_whisper(8))
         for n in todo:
-            seg, _ = m.transcribe(f"cut/{n}.wav", word_timestamps=True, batch_size=8, initial_prompt=c["names_said"] or None); save(f"cut/{n}.words.json", [[w.word.strip(), round(w.start, 2), round(w.end, 2)] for s in seg for w in s.words])
+            seg, _ = m.transcribe(f"cut/{n}.wav", language=recipe_language(), word_timestamps=True, batch_size=8, initial_prompt=c["names_said"] or None); save(f"cut/{n}.words.json", [[w.word.strip(), round(w.start, 2), round(w.end, 2)] for s in seg for w in s.words])
     with open("transcript.txt", "w") as f:
         for n in c["clips"]:
             line = []
@@ -184,8 +204,8 @@ def cut():
         t += fr_
     ff(*ins, "-filter_complex", g + "".join(f"[s{k}]" for k in range(len(seg))) + f"concat=n={len(seg)}:v=0:a=1[o]", "-map", "[o]", "-ac", "1", "-ar", "48000", "cut/voice.wav")
     # read the finished cut back: these are the words in the film, with better times than the long transcript gives
-    from faster_whisper import WhisperModel
-    Wd = [[w.word.strip(), round(w.start, 3), round(w.end, 3), max(i for i, q in enumerate(P) if q["start"] * F <= w.start + (w.end - w.start) * .5)] for g in WhisperModel("small.en", compute_type="int8", cpu_threads=8).transcribe("cut/voice.wav", word_timestamps=True, initial_prompt=c["names_said"] or None)[0] for w in g.words]
+
+    Wd = [[w.word.strip(), round(w.start, 3), round(w.end, 3), max(i for i, q in enumerate(P) if q["start"] * F <= w.start + (w.end - w.start) * .5)] for g in recipe_whisper(8).transcribe("cut/voice.wav", language=recipe_language(), word_timestamps=True, initial_prompt=c["names_said"] or None)[0] for w in g.words]
     print("\nwhat the cut says (every sentence must be whole):")
     for k in range(len(P)): print(f"{k + 1:4}  {' '.join(w[0] for w in Wd if w[3] == k)}")
     save("cut/plan.json", {"frames": t, "items": P, "words": Wd, "card_y": cy, "chin": round(low), "cap": round(cap), "frame": fr}, indent=1)
@@ -198,7 +218,7 @@ def shot(body, w, h, o, accent):
     css = open(f"{SK}/engine/kit.css").read(); p = os.path.abspath(f".page_{os.path.basename(o)}.html"); d = tempfile.mkdtemp()
     open(p, "w").write(f"<!doctype html><meta charset=utf-8><style>:root{{--accent:{accent}}}{css}</style><body style='width:{w}px'>{body}</body>")
     if os.path.exists(o): os.remove(o)
-    try: r = sp.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--force-device-scale-factor=2", "--default-background-color=00000000", "--allow-file-access-from-files", "--virtual-time-budget=3000", f"--user-data-dir={d}", f"--window-size={w},{h + 200}", f"--screenshot={os.path.abspath(o)}", "file://" + p], capture_output=True, text=True, timeout=60)
+    try: r = sp.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--force-device-scale-factor=2", "--default-background-color=00000000", "--allow-file-access-from-files", "--virtual-time-budget=3000", f"--user-data-dir={d}", f"--window-size={w},{h + 200}", f"--screenshot={os.path.abspath(o)}", Path(p).resolve().as_uri()], capture_output=True, text=True, timeout=60)
     finally: shutil.rmtree(d, ignore_errors=True); os.remove(p)
     im = cv2.imread(o, cv2.IMREAD_UNCHANGED)
     if im is None: die("Chrome made no picture: " + r.stderr[-300:])
@@ -298,7 +318,7 @@ def fits(n):
     """Chrome measures every line of words on the cards: nothing may touch the card's edge."""
     import cards as cd
     p = os.path.abspath(".page_fit.html"); d = tempfile.mkdtemp(); open(p, "w").write(f"<!doctype html><meta charset=utf-8><style>{open(SK + '/engine/kit.css').read()}</style><body>{''.join(cd.CARDS)}{FIT}</body>")
-    try: r = sp.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--allow-file-access-from-files", "--virtual-time-budget=3000", f"--user-data-dir={d}", "--dump-dom", "file://" + p], capture_output=True, text=True, timeout=60).stdout
+    try: r = sp.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--allow-file-access-from-files", "--virtual-time-budget=3000", f"--user-data-dir={d}", "--dump-dom", Path(p).resolve().as_uri()], capture_output=True, text=True, timeout=60).stdout
     finally: shutil.rmtree(d, ignore_errors=True); os.remove(p)
     m = re.search(r'data-fit="FIT\[(.*?)\]"', r, re.S)
     return "could not measure the cards" if not m else m[1].replace("&quot;", '"')
@@ -335,12 +355,12 @@ def norm(s):
 
 def verify():
     import difflib
-    from faster_whisper import WhisperModel
+
     c, a = art(); p = load("cut/plan.json"); f = "renders/final.mp4"; bad = []; say = lambda ok, m: (print(("ok    " if ok else "CHECK ") + m), None if ok else bad.append(m))
     if not os.path.exists(f): die("nothing rendered yet")
     with ThreadPoolExecutor(4) as ex:
         L = ex.submit(lufs, f); K = ex.submit(lambda: out("ffmpeg", "-hide_banner", "-nostats", "-i", f, "-vf", "blackdetect=d=0.03:pix_th=0.04:pic_th=0.99", "-an", "-f", "null", "-").stderr.count("black_start"))
-        T = ex.submit(lambda: " ".join(s.text for s in WhisperModel("small.en", compute_type="int8", cpu_threads=6).transcribe(f, initial_prompt=c["names_said"] or None)[0])); r = cv2.VideoCapture(f); fr = []
+        T = ex.submit(lambda: " ".join(s.text for s in recipe_whisper(6).transcribe(f, language=recipe_language(), initial_prompt=c["names_said"] or None)[0])); r = cv2.VideoCapture(f); fr = []
         while True:
             ok, i = r.read()
             if not ok: break

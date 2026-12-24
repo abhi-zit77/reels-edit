@@ -63,9 +63,11 @@ for e in ev:
     subprocess.run([FF, "-v", "error", "-y", "-stream_loop", "-1", "-i", src, "-t", f"{e['d'] + 0.2:.2f}",
                     "-vf", f"scale=-2:{e['h'] * 2}:flags=lanczos,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "16",
                     "-r", "30", out], check=True)
-    w, h = map(int, subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0",
-                                    "-show_entries", "stream=width,height", "-of", "csv=p=0", out],
-                                   capture_output=True, text=True).stdout.strip().split(","))
+    probe = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0",
+                            "-show_entries", "stream=width,height", "-of", "json", out],
+                           capture_output=True, text=True, check=True)
+    stream = json.loads(probe.stdout)["streams"][0]
+    w, h = stream["width"], stream["height"]
     e["w"] = round(e["h"] * w / h)
     meta = json.load(open(f"{G}/_library/gifs/{e['gif']}.json"))
     e["credit"] = f"{meta['title']} ({meta['url']})"

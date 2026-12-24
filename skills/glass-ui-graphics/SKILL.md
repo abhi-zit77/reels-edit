@@ -5,6 +5,15 @@ description: Turn a cut talking clip (a 15 to 30 second hook, or a whole reel up
 
 # Glass UI graphics
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A dense 9:16 edit for a talking clip, in code (HyperFrames: HTML + GSAP, rendered frame by frame). Two worked examples:
 `examples/bake-rye/index.html` (18 s, 5 scenes) and `examples/pottery-lessons/` (a whole 78 s reel in 13 scenes; its NOTE.md
 shows how a long film is put together).
@@ -22,6 +31,8 @@ Also load the `hyperframes` skill for the render contract (its rules are why the
 - Nothing private on screen.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS with Xcode's command line tools (`swiftc`, for the Apple Vision mattes; Apple Color Emoji), `ffmpeg`, Node
   (`npx hyperframes`, 0.10.41 was used) and the Python made by this repo's `install.sh`.
@@ -165,4 +176,4 @@ examples/pottery-lessons/   a whole 78 s reel: 13 scenes, punches, five worlds
 ```
 
 `big-word-app-cards` uses this skill's scaffold and finishing tools, so keep the two together. Music defaults to
-`reels-shared/kit/music/bed-upbeat.wav`, also made in code.
+`reels-shared/kit/music/bed-upbeat.wav`, an original Sound instrumental.

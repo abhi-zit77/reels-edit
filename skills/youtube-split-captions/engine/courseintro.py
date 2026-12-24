@@ -1,6 +1,6 @@
 """courseintro: the split-caption look (docs/style.md) as one HyperFrames composition over your cut.
 
-    import sys, os; sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-split-captions/engine"))
+    import sys, os; sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-split-captions/engine"))
     from courseintro import Intro, WIDE, TIGHT
     I = Intro(P, base="base.mp4", dur=28.2, words=words, faces=faces)   # words: edit-time [{w,s,e}], faces: tools/faces.py
     I.cam(0, WIDE, settle=1.13)                        # cold open settles in
@@ -28,7 +28,7 @@ printed so you can fix the line (write it "shown|spoken", e.g. "first|1st").
 """
 import json, math, os, re, shutil, sys
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from ytkit import Comp  # noqa: E402
 from paths import LOGOS, BURNS  # noqa: E402
 
@@ -353,6 +353,7 @@ class Intro:
                    f'data-start="{t0:.3f}" data-duration="{t1 - t0:.3f}" data-media-start="{t0 - self.base_at:.3f}" data-track-index="3" '
                    f'style="width:100%;height:100%;object-fit:cover;display:block"></video></div></div>')
         # promise list under the PiP: the current item white with the orange rule, earlier ones grey
+        prev = None
         rule = self.id("rule")
         lay.append(f'<div id="{rule}" style="position:absolute;left:{px}px;top:{py + ph + 34}px;width:5px;height:44px;'
                    f'border-radius:3px;background:{OR};opacity:0"></div>')
@@ -363,7 +364,7 @@ class Intro:
             lay.append(f'<div id="{iid}" class="label" style="left:{px + 22}px;top:{y}px;font-size:36px;font-weight:600;opacity:0">{text}</div>')
             self.js(f'tl.fromTo("#{iid}",{{opacity:0,x:-16,filter:"blur(6px)"}},{{opacity:1,x:0,filter:"blur(0px)",duration:.22,ease:"power3.out"}},{at:.3f});'
                     f'tl.set("#{rule}",{{opacity:1,y:{i * 62}}},{at:.3f});')
-            if i: self.js(f'tl.to("#{prev}",{{color:"rgba(255,255,255,.42)",duration:.2}},{at:.3f});')
+            if prev is not None: self.js(f'tl.to("#{prev}",{{color:"rgba(255,255,255,.42)",duration:.2}},{at:.3f});')
             self.sound(at, "pop", -36)
             prev = iid
         return self.scene(t0, t1, "".join(lay), ground=ground, push=(1.0, 1.03))

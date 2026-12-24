@@ -3,7 +3,7 @@ A smooth slide shows as a run of medium diffs; a one-frame pop shows as a lone s
 also show as spikes, so read the list against the reel's cut times."""
 import os, subprocess, sys
 import numpy as np
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from reel_paths import FFMPEG as FF  # noqa: E402
 raw = subprocess.run([FF, "-v", "error", "-i", sys.argv[1], "-vf", "scale=108:192,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
 a = np.frombuffer(raw, np.uint8).reshape(-1, 192, 108).astype(np.float32)

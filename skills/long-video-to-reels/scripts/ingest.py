@@ -9,7 +9,7 @@ Step 1 for a new long-form video: reads the source, works out what it is, and wr
 
 --mic   which channel the voice is on. auto (default) measures both: if one is 15 dB+ quieter (a lav or shotgun on
         one channel of a camera), the louder one is used; otherwise the two are mixed.
---lang  the language spoken, as a locale (en-US default; en-GB, es-ES, de-DE, fr-FR, pt-BR, ja-JP...). It sets the
+--lang  the language spoken, as a locale (Windows auto-detects by default; examples include en-GB, es-ES, de-DE and ja-JP). It sets the
         transcription and the QA re-transcription.
 A source with rotation metadata (phone footage) or in a container AVFoundation can't read (mkv, webm) is converted
 once to <work>/source.mov, upright, so every later step sees the frame the way it's watched.
@@ -17,17 +17,17 @@ once to <work>/source.mov, upright, so every later step sees the frame the way i
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reel_paths import FFMPEG, FFPROBE, TOOLS
+from reel_paths import FFMPEG, FFPROBE, tool_command
 
 args = sys.argv[1:]
 if len(args) < 2: sys.exit(__doc__)
 SRC, WORK = os.path.abspath(args[0]), os.path.abspath(args[1])
-opt = {"--mic": "auto", "--lang": "en-US"}
+opt = {"--mic": "auto", "--lang": os.environ.get("REELS_LANG") or ("auto" if os.name == "nt" else "en-US")}
 for k in opt:
     if k in args: opt[k] = args[args.index(k) + 1]
 os.makedirs(WORK, exist_ok=True)
 for t in ("audio", "stt2", "render_reel"):
-    if not os.path.exists(f"{TOOLS}/{t}"): sys.exit(f"missing {TOOLS}/{t}: run scripts/setup.sh first")
+    tool_command(t)
 
 # ---------- probe ----------
 pr = json.loads(subprocess.run([FFPROBE, "-v", "error", "-show_streams", "-show_format", "-of", "json", SRC],
@@ -54,7 +54,7 @@ if rot or not SRC.lower().endswith((".mov", ".mp4", ".m4v")):
     if not os.path.exists(src):
         print("converting to an upright .mov once (rotation or container)…")
         subprocess.run([FFMPEG, "-y", "-v", "error", "-stats", "-i", SRC, "-map", "0:v:0", "-map", "0:a:0",
-                        "-c:v", "hevc_videotoolbox", "-b:v", "40M", "-tag:v", "hvc1", "-metadata:s:v", "rotate=0",
+                        "-c:v", ("hevc_videotoolbox" if sys.platform == "darwin" else "libx265"), "-b:v", "40M", "-tag:v", "hvc1", "-metadata:s:v", "rotate=0",
                         "-c:a", "pcm_s16le", "-ar", "48000", src], check=True)
 
 # ---------- which channel the voice is on ----------
@@ -76,9 +76,9 @@ json.dump(info, open(f"{WORK}/source.json", "w"), indent=1)
 # ---------- voice, envelope, words ----------
 env = {**os.environ, "REELS_MIC": mic, "REELS_LANG": opt["--lang"]}
 print("extracting the voice and the loudness envelope…")
-subprocess.run([f"{TOOLS}/audio", src, f"{WORK}/audio.wav", f"{WORK}/env.txt"], check=True, env=env)
+subprocess.run([*tool_command("audio"), src, f"{WORK}/audio.wav", f"{WORK}/env.txt"], check=True, env=env)
 print("transcribing on device (about a minute per 10 minutes of video)…")
-r = subprocess.run([f"{TOOLS}/stt2", f"{WORK}/audio.wav", f"{WORK}/words.jsonl"], capture_output=True, text=True, env=env)
+r = subprocess.run([*tool_command("stt2"), f"{WORK}/audio.wav", f"{WORK}/words.jsonl"], capture_output=True, text=True, env=env)
 if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-800:])
 n = sum(1 for l in open(f"{WORK}/words.jsonl") if l.strip())
 print(f"done: {n} words. source.json, audio.wav, env.txt and words.jsonl are in {WORK}")

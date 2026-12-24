@@ -1,9 +1,19 @@
 ---
 name: motion-toolkit
-description: After Effects-style motion for any HyperFrames or GSAP video, in one drop-in file (ae-motion.js, which defines window.AE). It gives keyframe tracks with a curve per property, springs, a depth camera with parallax, motion blur from real speed, text animators, mattes, trim paths, speed-matched transitions, beat and word timing, and 34 WebGL looks such as paper, halftone, dither, fluted glass and film burn. Use it when motion should look smoother, or less generic, or when someone asks for springs, overshoot, camera moves, kinetic type, motion blur, shaders, textures, glitch, confetti, or animation synced to music or a voice. It is a helper with no look of its own: narrated-motion-graphics, feature-news-reel, saas-product-demo, long-video-to-reels, paper-pop-out and the youtube skills load it. For a finished video start from one of those.
+description: >-
+  After Effects-style motion for any HyperFrames or GSAP video, in one drop-in file (ae-motion.js, which defines window.AE). It gives keyframe tracks with a curve per property, springs, a depth camera with parallax, motion blur from real speed, text animators, mattes, trim paths, speed-matched transitions, beat and word timing, and 34 WebGL looks such as paper, halftone, dither, fluted glass and film burn. Use it when motion should look smoother, or less generic, or when someone asks for springs, overshoot, camera moves, kinetic type, motion blur, shaders, textures, glitch, confetti, or animation synced to music or a voice. It is a helper with no look of its own: narrated-motion-graphics, feature-news-reel, saas-product-demo, long-video-to-reels, paper-pop-out and the youtube skills load it. For a finished video start from one of those.
 ---
 
 # motion-toolkit
+
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
 
 The motion layer for the video skills in this repo. Agent-made video looks generated because of its defaults: every element fades up
 on `power3.out` over 0.5 s, even 0.08 s staggers, hand-tweened `filter: blur`, a camera that is a flat 2D pan. Pro After

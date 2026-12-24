@@ -1,6 +1,6 @@
 """raw_kit: the youtube-simple-cuts style on top of youtube-full-edit's engine (ytkit, inserts, screenkit, fx).
 
-    import sys, os; sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-simple-cuts/scripts"))
+    import sys, os; sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-simple-cuts/scripts"))
     from raw_kit import RawEdit
     e = RawEdit(WORK, P_ROOT)                     # e.g. ~/reels/<project>/work, ~/reels/<project>/gfx (base.mp4 lives here)
     e.punches()                                   # alternate 1.08 / 1.0 at visible head jumps (headdiff.txt)
@@ -15,7 +15,7 @@
 Every time is EDITED time (seconds on the cut timeline). Rules live in ../reference/style.md.
 """
 import os, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from ytkit import Words, contact_sheet
 from inserts import Insert, assemble, sfx_events
 from screenkit import Screen

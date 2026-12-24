@@ -15,7 +15,7 @@ if not target.is_absolute() and len(target.parts) == 1:
 target = target.resolve()
 opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
 skill = pathlib.Path(__file__).resolve().parent.parent
-venv = pathlib.Path("~/.cache/reels-edit/venv/bin/python").expanduser()
+venv = pathlib.Path(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python").expanduser()
 PY = str(venv) if venv.exists() else sys.executable
 if target.exists(): sys.exit(f"{target} already exists: pick another name, or work in it")
 ex = skill / "examples" / opt("--example") if opt("--example") else None

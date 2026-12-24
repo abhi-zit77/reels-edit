@@ -21,12 +21,27 @@ SK = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 F = 1001 / 30000                      # one finished frame
 PW, PH = 1388, 1922                   # the speaker's plate on the page: wider than the phone, so the split view can pull back
 HFV = "0.10.41"
-DF = os.path.expanduser("~/.cache/deepfilternet-venv/bin/deepFilter")
+DF = os.environ.get("REELS_DEEPFILTER") or os.path.expanduser("~/.cache/deepfilternet-venv/bin/deepFilter")
 CODE = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 LIFT = "curves=all='0/0 0.12/0.16 0.35/0.51 0.6/0.79 1/1',eq=saturation=0.9"      # lifts a dim indoor clip; the colour stays natural
 VOICE = ("highpass=f=80:p=2,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3800:t=q:w=0.9:g=2,deesser=i=0.25,"
          "acompressor=threshold=-26dB:ratio=2.6:attack=8:release=140:makeup=2")
 FACE = 923                            # face centre, px from the top of the plate
+
+
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
 
 
 def run(*a, **k): return sp.run([str(x) for x in a], check=True, **k)
@@ -55,6 +70,9 @@ def samples(p, rate=16000, ch=1):
 
 def hf():
     """One pinned copy of the renderer. Several `npx hyperframes` at once collide while they update themselves."""
+    if os.name == "nt":
+        from reels_runtime import hyperframes_command
+        return hyperframes_command(f"hyperframes@{HFV}")
     for i in range(2):
         for p in glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/hyperframes/package.json")):
             if load(p).get("version") == HFV: return ["node", os.path.join(os.path.dirname(p), "bin", "hyperframes.mjs")]
@@ -65,7 +83,7 @@ def hf():
 def place(p):
     """A bare project name lands in $REELS_HOME (~/reels); anything with a slash is used as it is."""
     p = os.path.expanduser(p)
-    return p if "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
+    return p if os.path.dirname(p) or "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
 
 
 def cfg():
@@ -106,14 +124,15 @@ def new(project, clips):
 # ---------- listen ----------
 def listen():
     import numpy as np
-    from faster_whisper import WhisperModel
+
     c = cfg()
 
     def clean(n):
         o = f"cut/{n}.wav"
         if os.path.exists(o): return
         raw = f"cut/{n}_raw.wav"; ff("-i", c["clips"][n], "-vn", "-ar", "48000", "-c:a", "pcm_s16le", raw)
-        x = samples(raw, 16000, int(out("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "csv=p=0", raw).stdout.strip() or 1))
+        probe = out("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "json", raw)
+        x = samples(raw, 16000, int(json.loads(probe.stdout)["streams"][0]["channels"]))
         if x.ndim == 1: x = x[:, None]
         lv = [20 * np.log10(np.sqrt((x[:, i] ** 2).mean()) + 1e-9) for i in range(x.shape[1])]
         k = int(np.argmax(lv)); print(n, "channel levels", [round(float(l), 1) for l in lv], "-> using channel", k + 1)
@@ -121,14 +140,18 @@ def listen():
         if os.path.exists(DF):
             os.makedirs(f"cut/df_{n}", exist_ok=True); run(DF, one, "--atten-lim", "14", "-o", f"cut/df_{n}", capture_output=True)
             shutil.move(glob.glob(f"cut/df_{n}/*.wav")[0], o); shutil.rmtree(f"cut/df_{n}")
+        elif os.name == "nt":
+            from reels_runtime import native_command
+            print("  cleaning the voice with RNNoise")
+            sp.run([*native_command("isolate"), one, o, "70"], check=True)
         else: shutil.move(one, o); print("  no DeepFilterNet here: room noise left in")
         for f in (raw, one):
             if os.path.exists(f): os.remove(f)
     with ThreadPoolExecutor(2) as ex: list(ex.map(clean, c["clips"]))
     todo = [n for n in c["clips"] if not os.path.exists(f"cut/{n}.words.json")]
-    m = WhisperModel("small.en", compute_type="int8", cpu_threads=8) if todo else None
+    m = recipe_whisper(8) if todo else None
     for n in todo:
-        seg, _ = m.transcribe(f"cut/{n}.wav", word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names_said") or None)
+        seg, _ = m.transcribe(f"cut/{n}.wav", language=recipe_language(), word_timestamps=True, condition_on_previous_text=False, initial_prompt=c.get("names_said") or None)
         W = []
         for w in (w for s in seg for w in s.words):      # "130" + ",000" and "end" + "-to" are one word
             if W and re.match(r"[,.\-%'’]", w.word.strip()): W[-1][0] += w.word.strip(); W[-1][2] = round(w.end, 2)
@@ -416,11 +439,11 @@ def norm(s):
 
 def verify(vs):
     import cv2, difflib
-    from faster_whisper import WhisperModel
-    P = load("cut/plan.json")["v"]; c = cfg(); m = WhisperModel("small.en", compute_type="int8", cpu_threads=4, num_workers=3)
+
+    P = load("cut/plan.json")["v"]; c = cfg(); m = recipe_whisper(4, 3)
     def one(v):
         f = f"renders/{v}.mp4"; I, pk = lufs(f); black = out("ffmpeg", "-hide_banner", "-nostats", "-i", f, "-vf", "blackdetect=d=0.03:pix_th=0.06", "-an", "-f", "null", "-").stderr.count("black_start")
-        got = norm(" ".join(s.text for s in m.transcribe(f, initial_prompt=c.get("names_said") or None)[0])); want = norm(" ".join(w[0] for w in P[v]["words"]))
+        got = norm(" ".join(s.text for s in m.transcribe(f, language=recipe_language(), initial_prompt=c.get("names_said") or None)[0])); want = norm(" ".join(w[0] for w in P[v]["words"]))
         diff = [f"'{' '.join(want[a:b])}' heard as '{' '.join(got[x:y])}'" for t, a, b, x, y in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes() if t != "equal"]
         cap = cv2.VideoCapture(f); fr = []
         while True:

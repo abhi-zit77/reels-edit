@@ -7,8 +7,8 @@ import os, sys
 #   This is a whole week of posts made from one recording. | Most people film something once and post it once. |
 #   I drop the recording into one folder, and it comes back as a list of clips. | Then every clip gets a title, a
 #   caption and a day. | If a clip is weak, I throw it out. | Comment the word week and I will send you the checklist.
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/paper-pop-out/scripts"))
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/demo-board-shorts/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "paper-pop-out/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "demo-board-shorts/scripts"))
 from paperkit import PaperReel, react
 from uikit import UI, Flow, ico
 from floatkit import Float, punches, transitions, bookends

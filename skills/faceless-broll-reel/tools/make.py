@@ -12,6 +12,14 @@
     make.py build <name>                everything, then final/final.mp4 at -14 LUFS (silent if there is no sound)
     make.py sheet <name>                qa/sheet.jpg: 24 frames, and qa/cuts.jpg: 0.6 s round every cut (listicle)
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import argparse, json, os, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,7 +42,7 @@ def lufs(f):
     m = re.findall(r"^\s+I:\s+(-?[\d.]+)", e, re.M); return float(m[-1]) if m else -70.0
 
 
-def npx(*c, cwd): run("npx", "--yes", f"hyperframes@{HFV}", *c, cwd=cwd)
+def npx(*c, cwd): run(*hf_argv(f"hyperframes@{HFV}"), *c, cwd=cwd)
 
 
 def standin(out, secs=16):
@@ -168,7 +176,7 @@ def sheet(d):
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("cmd", choices=["new", "narration", "shots", "loops", "build", "sheet"]); ap.add_argument("name"); ap.add_argument("clip", nargs="?")
 ap.add_argument("--kind", choices=["listicle", "desk"], default="listicle"); ap.add_argument("--broll"); ap.add_argument("--again", action="store_true"); a = ap.parse_args()
-d = pathlib.Path(a.name).expanduser().resolve() if "/" in a.name or a.name.startswith(".") else pathlib.Path(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels")) / a.name
+d = pathlib.Path(a.name).expanduser().resolve() if os.path.dirname(a.name) or "/" in a.name or a.name.startswith(".") else pathlib.Path(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels")) / a.name
 if a.cmd != "new" and not d.exists(): sys.exit(f"{d} does not exist: make.py new {a.name}")
 if a.cmd == "new": new(d, a.kind, a.broll)
 elif a.cmd == "narration": narration(d, a.clip) if a.clip else sys.exit("give the voice file: make.py narration <name> voice.wav")

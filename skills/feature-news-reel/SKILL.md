@@ -5,6 +5,15 @@ description: Make a 45 to 60 second vertical (9:16) explainer reel about a new t
 
 # Feature news reel
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 You start from a launch and end with a 45 to 60 s vertical explainer. It breaks the news, shows how the feature works by
 recreating and animating the product itself, and tells the viewer how to get value from it.
 
@@ -19,6 +28,8 @@ recreating and animating the product itself, and tells the viewer how to get val
 Read `references/lessons.md` and `references/motion.md` once before starting, and `references/engine.md` when you write scenes.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS, `ffmpeg`, Node 22 or newer and Google Chrome (set `CHROME` to its path if it lives somewhere unusual).
 - The `motion-toolkit` and `reels-shared` skills next to this one in `~/.claude/skills/`. `build.py` copies

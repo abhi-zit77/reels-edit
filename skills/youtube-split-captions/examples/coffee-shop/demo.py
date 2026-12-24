@@ -3,12 +3,13 @@
 project(name, shots) writes word times and cuts for the lines, a plain stand-in for the camera clip, a face box per shot, and four
 sample screens (the last one has a recorder's camera bubble in its corner). Returns (project folder, words, faces, cuts, screens folder). With your own video you load the real files instead.
 """
+from pathlib import Path
 import json, os, subprocess, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from paths import HOME, FFMPEG
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ENGINE = os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts")
+ENGINE = os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts")
 
 
 def project(name, shots):
@@ -27,7 +28,7 @@ def project(name, shots):
     faces = [[a, b, 960, 440, 240] for a, b in zip(edges, edges[1:])]
     for n in ("orders", "menu", "week", "recording"):
         if not os.path.exists(f"{S}/{n}.png"):
-            subprocess.run(["node", f"{ENGINE}/capture.mjs", f"file://{HERE}/screens.html", f"{S}/{n}.png", "--w", "1920", "--h", "1080", "--clip", f"#{n}"],
+            subprocess.run(["node", f"{ENGINE}/capture.mjs", (Path(HERE) / "screens.html").resolve().as_uri(), f"{S}/{n}.png", "--w", "1920", "--h", "1080", "--clip", f"#{n}"],
                            check=True, stdout=subprocess.DEVNULL)
     box = lambda x, y, w, h, c: f"drawbox=x={x}:y={y}:w={w}:h={h}:color={c}:t=fill"
     subprocess.run([FFMPEG, "-y", "-v", "error", "-f", "lavfi", "-i", f"color=0x1B1D22:s=1920x1080:r=30000/1001:d={cj['total']}",

@@ -11,7 +11,7 @@
   - Smooth S-curves over 12-20 frames with soft motion blur from real velocity (motion-toolkit smear). No whips.
   - Text keeps the house blur: words rise out of a blur on their spoken time (fx/blur_line). Objects travel in on kit.land.
 
-    sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+    sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
     from ytkit import Comp
     from flowkit import Flow, Board, ico, app_icon, claude_mark, phone, lock, ios, chat, site
     c = Comp(P, D); c.footage("base.mp4")
@@ -30,7 +30,7 @@ Times are seconds on the composition's clock. Board px: each scene is a 1200 x 9
 import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/demo-board-shorts/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "demo-board-shorts/scripts"))
 import uikit                                                    # noqa: E402
 from uikit import (E, ico, app_icon, claude_mark, phone, lock, ios, chat, site,   # noqa: E402,F401
                    quote_calc, planner, agents, dashboard)

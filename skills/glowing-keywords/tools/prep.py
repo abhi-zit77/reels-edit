@@ -30,6 +30,9 @@ for p in CommandLine.arguments.dropFirst() {
 
 
 def build(name, src_path=None, src_text=None):
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command("face-normalized" if name == "face" else name)
     out = os.path.join(BIN, name)
     src = src_path or os.path.join(BIN, name + ".swift")
     os.makedirs(BIN, exist_ok=True)
@@ -38,7 +41,7 @@ def build(name, src_path=None, src_text=None):
     if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(src):
         print("building", name)
         subprocess.run(["swiftc", "-O", src, "-o", out], check=True, stderr=subprocess.DEVNULL)
-    return out
+    return [out]
 
 
 def main(P):
@@ -51,14 +54,16 @@ def main(P):
         print("_person.mp4 is up to date")
     else:
         print("matte -> _person.mp4")
-        r = subprocess.run([build("pmatte", HERE + "/pmatte.swift"), base, pm, "--smooth", "0.12"], capture_output=True, text=True)
+        r = subprocess.run([*build("pmatte", HERE + "/pmatte.swift"), base, pm, "--smooth", "0.12"], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(r.stderr or "Matte generation failed")
         print((r.stdout.strip().splitlines() or [r.stderr.strip()])[-1])
     tmp, shots = tempfile.mkdtemp(), []
     for k in range(7):
         p = "%s/f%d.jpg" % (tmp, k)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % (N * gt.FR * (k + 0.5) / 7), "-i", base, "-frames:v", "1", "-vf", "scale=1920:-2", "-update", "1", p], check=True)
         shots.append(p)
-    rows = [list(map(float, l.split())) for l in subprocess.run([build("face", src_text=FACE_SWIFT), *shots], capture_output=True, text=True).stdout.splitlines() if l.strip()]
+    rows = [list(map(float, l.split())) for l in subprocess.run([*build("face", src_text=FACE_SWIFT), *shots], capture_output=True, text=True, check=True).stdout.splitlines() if l.strip()]
     if not rows:
         print("no face found: write src/face.json by hand ({cx, cy, w, h, eye_y} in source px) before baking"); return
     cx, cy, w, h = (statistics.median(r[i] for r in rows) for i in range(4))
@@ -72,7 +77,7 @@ def main(P):
     bx, by = max(0, min(SW - bw, f["cx"] - bw // 2)), max(0, min(SH - bh, f["eye_y"] - bh // 2))
     os.makedirs(P + "/qa", exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", base, "-vf",
-                    "select='gte(n,%d)',crop=%d:%d:%d:%d,scale=300:-2,drawtext=text='%%{eif\\:n+%d\\:d}':x=6:y=6:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.6,tile=6x4:padding=2" % (n0, bw, bh, bx, by, n0),
+                    "select='gte(n,%d)',crop=%d:%d:%d:%d,scale=300:-2,drawtext=%stext='%%{eif\\:n+%d\\:d}':x=6:y=6:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.6,tile=6x4:padding=2" % (n0, bw, bh, bx, by, os.environ.get("REELS_DRAWTEXT", ""), n0),
                     "-fps_mode", "passthrough", "-frames:v", "1", "-update", "1", "-q:v", "3", P + "/qa/endframes.jpg"], check=True, stderr=subprocess.DEVNULL)
     print("look at %s/qa/endframes.jpg: the film holds on the last frame (%d) unless you bake with --freeze N" % (P, N - 1))
 

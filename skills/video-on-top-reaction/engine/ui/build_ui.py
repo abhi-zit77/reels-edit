@@ -2,6 +2,14 @@
 """build_ui.py: the Claude Code desktop demo for the split's top half (1080x960), drawn in HTML -> index.html, then assets/ref/ui.mp4.
    build_ui.py [--text "Create a style guide, then edit this video."] [--file my-video.mp4] [--model "Opus 5.5"] [--head "What should we make?"] [--thumb second of the cut] [--t in=.22,over=.84,land=1.22,type=1.46,dur=.82,go=1.72,send=2.44] [--len 3.5]
 Times are seconds from the start of the clip: the file comes in, is over the box, is let go, the prompt types (for dur), the cursor goes, send. Move land / type / send onto the spoken words. --head is the line above the box; --thumb picks the frame of the cut shown as the file."""
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import argparse, os, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); PR = os.path.dirname(os.path.dirname(H)); A = argparse.ArgumentParser(); A.add_argument("--text", default="Create a style guide, then edit this video."); A.add_argument("--model", default="Opus 5.5"); A.add_argument("--file", default="my-video.mp4"); A.add_argument("--head", default="What should we make?"); A.add_argument("--thumb", type=float, default=2.); A.add_argument("--t", default=""); A.add_argument("--len", type=float, default=3.5); A = A.parse_args()
 TXT = A.text; D = A.len; T_ = dict(dict(zip("in over land type dur go send".split(), (.22, .84, 1.22, 1.46, .82, 1.72, 2.44))), **{k: float(v) for k, v in (q.split("=") for q in A.t.split(",") if q)})
@@ -67,4 +75,4 @@ window.__timelines=window.__timelines||{};window.__timelines["ui"]=tl;
 </script></body></html>''' % dict(D=D, crab=crab, chev=chev, tx="".join('<span>%s</span>' % c for c in TXT), plus=sv(44, '<path d="M12 5v14M5 12h14"/>', 1.7), mic=sv(42, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>', 1.6), up=sv(38, '<path d="M12 19V5M6 11l6-6 6 6"/>', 2.2),
     fold=sv(36, '<path d="M3.5 6.5a2 2 0 012-2h3.6l2.2 2.4h7.2a2 2 0 012 2v8.6a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>', 1.7), lap=sv(36, '<rect x="5.5" y="5" width="13" height="9.5" rx="1.8"/><path d="M3.5 18.5h17l-2-4h-13z"/>', 1.7),
     DX=560, DY=470, GX=-270, GY=-44, file=A.file, model=A.model, head=A.head, **T_))
-subprocess.run(["npx", "--yes", "hyperframes@0.10.41", "render", "-o", PR + "/assets/ref/ui.mp4", "-f", "30000/1001", "-q", "delivery"], cwd=H, check=True, stdout=open(H + "/render.log", "w"), stderr=subprocess.STDOUT); print("assets/ref/ui.mp4")
+subprocess.run([*hf_argv("hyperframes@0.10.41"), "render", "-o", PR + "/assets/ref/ui.mp4", "-f", "30000/1001", "-q", "delivery"], cwd=H, check=True, stdout=open(H + "/render.log", "w"), stderr=subprocess.STDOUT); print("assets/ref/ui.mp4")

@@ -10,12 +10,25 @@ It copies the engine, fonts, sounds and music in, then works out from the footag
 Then edit build/plan.py (docs/plan.md) and run build/check.py."""
 import argparse, json, os, shutil, statistics, subprocess, sys, tempfile, numpy as np, cv2
 S = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FR = 1001 / 30000; FACE = 296.          # the face height these framings were tuned on, in 4K pixels: other framings are scaled to it
-A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A.add_argument("project"); A.add_argument("cut"); A.add_argument("--headline", type=float, default=3.2); A = A.parse_args(); P = os.path.abspath(A.project); C = os.path.abspath(A.cut)
+A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+A.add_argument("project")
+A.add_argument("cut")
+A.add_argument("--headline", type=float, default=3.2)
+track = A.add_mutually_exclusive_group()
+track.add_argument("--music", default=os.path.join(S, "assets/music/bed-calm.wav"))
+track.add_argument("--no-music", action="store_true")
+A = A.parse_args()
+P = os.path.abspath(A.project)
+C = os.path.abspath(A.cut)
 if os.path.exists(P + "/build/plan.py"): sys.exit("there is already a plan in " + P + ": pick another folder")
 for d in ("build/ui", "assets/v", "assets/audio", "assets/ref", "qa/_w", "renders"): os.makedirs(P + "/" + d, exist_ok=True)
 shutil.copytree(S + "/engine", P + "/build", dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "render.log", "renders", ".hyperframes"))
 for d in ("fonts", "sfx"): shutil.copytree(S + "/assets/" + d, P + "/assets/" + d, dirs_exist_ok=True)
-shutil.copy(S + "/assets/music/bed-calm.wav", P + "/assets/audio/music.wav"); shutil.copy(C + "/voice.wav", P + "/assets/audio/"); shutil.copy(C + "/cut_4k.mp4", P + "/assets/v/")
+if not A.no_music:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", A.music, "-vn", "-ar", "48000",
+                    "-ac", "2", "-c:a", "pcm_s24le", P + "/assets/audio/music.wav"], check=True)
+shutil.copy(C + "/voice.wav", P + "/assets/audio/")
+shutil.copy(C + "/cut_4k.mp4", P + "/assets/v/")
 for f in ("hyperframes.json", "package.json"): shutil.copy(S + "/engine/ui/" + f, P + "/")
 cut = P + "/assets/v/cut_4k.mp4"; J = json.load(open(C + "/joins.json")); W = json.load(open(C + "/words.json"))
 # ---- words: whisper's starts run early after a pause; a word waits until the voice is there
@@ -39,6 +52,10 @@ jumps = sorted(jn | {i for i in found if not any(abs(i - j) < 3 for j in jn)})
 # ---- where the speaker is
 GK = os.path.join(os.path.dirname(S), "glowing-keywords", "tools")          # the person cutout and the face finder live in that skill
 def swift(name, src, *a):
+    if os.name == "nt":
+        from reels_runtime import native_command
+        cmd = native_command("face-normalized" if name == "face" else name)
+        return subprocess.run([*cmd, *a], check=True, stdout=subprocess.PIPE, text=True).stdout
     out = os.path.expanduser("~/.cache/glowing-keywords/" + name); os.makedirs(os.path.dirname(out), exist_ok=True)
     if not os.path.exists(out): subprocess.run(["swiftc", "-O", src, "-o", out], check=True, stderr=subprocess.DEVNULL)
     return subprocess.run([out, *a], capture_output=True, text=True).stdout
@@ -88,6 +105,8 @@ cap = "\n".join(" (%d, %d, \"F\")," % q + " " * max(1, 22 - len("(%d, %d)" % q))
 # ---- the speaker, cut out, for the headline
 hm = min(NF, int(A.headline / FR) + 12); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", cut, "-frames:v", str(hm), "-an", "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", T + "/h.mp4"], check=True); swift("pmatte", GK + "/pmatte.swift", T + "/h.mp4", P + "/assets/v/hook_matte.mp4", "--smooth", "0.12")
 t = open(S + "/tools/plan_template.txt").read()
+if A.no_music:
+    t = t.replace("MUSIC = {}", "MUSIC = {'enabled': False}")
 for k, v in dict(TITLE=os.path.basename(P), NF=NF, JUMPS="\n".join(" (%d, \"\"),%s# %.2f s, %s" % (j, " " * (8 - len(str(j))), j * FR, "a join of ours" if j in jn else "already in the footage") for j in jumps), EYE=EYE, SHIFT=shift, CROP=CROP, LAY=LAY, CAP=cap).items(): t = t.replace("@@%s@@" % k, str(v))
 open(P + "/build/plan.py", "w").write(t)
 I = []

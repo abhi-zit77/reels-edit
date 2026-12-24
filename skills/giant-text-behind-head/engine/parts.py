@@ -42,11 +42,12 @@ def odd_caps(s):                               # the italic twin has scrambled c
 
 
 def emoji(ch, size=320):
-    """A macOS emoji as a picture, so the page never needs the emoji font."""
+    """A system emoji as a picture, so the page never needs the emoji font."""
     from PIL import Image, ImageDraw, ImageFont
     os.makedirs("assets/img", exist_ok=True); p = f"assets/img/e{hashlib.md5(ch.encode()).hexdigest()[:8]}.png"
     if not os.path.exists(p):
-        f = ImageFont.truetype("/System/Library/Fonts/Apple Color Emoji.ttc", 160); im = Image.new("RGBA", (240, 240)); ImageDraw.Draw(im).text((20, 20), ch, font=f, embedded_color=True)
+        emoji_font = os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts", "seguiemj.ttf") if os.name == "nt" else "/System/Library/Fonts/Apple Color Emoji.ttc"
+        f = ImageFont.truetype(emoji_font, 160); im = Image.new("RGBA", (240, 240)); ImageDraw.Draw(im).text((20, 20), ch, font=f, embedded_color=True)
         im = im.crop(im.getbbox()); im.resize((size, round(size * im.height / im.width)), Image.LANCZOS).save(p)
     return p
 

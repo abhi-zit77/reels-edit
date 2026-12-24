@@ -88,19 +88,31 @@ def main():
     mask = os.path.splitext(out)[0] + "_mask.mp4"
     mw, mh = (W // 2, H // 2) if max(W, H) > 2000 else (W, H)
     def person_mask(path):
-        if not os.path.exists(MATTE) or os.path.getmtime(MATTE) < os.path.getmtime(MATTE_SRC):
+        if os.name == "nt":
+            from reels_runtime import native_command
+            cmd = native_command("matte")
+        else:
+            cmd = [MATTE]
+        if os.name != "nt" and (not os.path.exists(MATTE) or os.path.getmtime(MATTE) < os.path.getmtime(MATTE_SRC)):
             os.makedirs(os.path.dirname(MATTE), exist_ok=True)
             subprocess.run(["swiftc", "-O", "-suppress-warnings", MATTE_SRC, "-o", MATTE], check=True)
-        subprocess.run([MATTE, src, path, "--size", f"{mw}x{mh}", "--smooth", "0.3",
+        subprocess.run([*cmd, src, path, "--size", f"{mw}x{mh}", "--smooth", "0.3",
                         "--from", f"{(f0 - .25) / fps:.5f}", "--dur", f"{(n - .5) / fps:.5f}"], check=True)
 
     def lift_mask(path):
-        if not os.path.exists(LIFT) or os.path.getmtime(LIFT) < os.path.getmtime(LIFT_SRC):
+        if os.name == "nt":
+            from reels_runtime import native_command
+            cmd = native_command("lift")
+        else:
+            cmd = [LIFT]
+        if os.name != "nt" and (not os.path.exists(LIFT) or os.path.getmtime(LIFT) < os.path.getmtime(LIFT_SRC)):
             os.makedirs(os.path.dirname(LIFT), exist_ok=True)
             subprocess.run(["swiftc", "-O", "-suppress-warnings", LIFT_SRC, "-o", LIFT], check=True)
         cx, cy, cw, ch = crop[0], crop[1], crop[2] // 2 * 2, crop[3] // 2 * 2
         px, py = (a[a.index("--pick") + 1].split(",") if "--pick" in a else ("0.5", "0.45"))
-        jobs = int(a[a.index("--jobs") + 1]) if "--jobs" in a else 3
+        jobs = int(a[a.index("--jobs") + 1]) if "--jobs" in a else (1 if os.name == "nt" else 3)
+        if jobs < 1:
+            raise SystemExit("--jobs must be at least 1")
         edges = [round(n * k / jobs) for k in range(jobs + 1)]
         parts, procs = [], []
         for k in range(jobs):
@@ -108,18 +120,23 @@ def main():
             if s1 <= s0: continue
             part = os.path.splitext(path)[0] + f"_p{k}.mp4"
             ta, tb = (f0 + s0 - .5) / fps, (f0 + s1 - .5) / fps
-            dec = subprocess.Popen([FF, "-v", "error", "-hwaccel", "videotoolbox", "-ss", f"{max(0, ta - 1.5):.4f}", "-copyts", "-i", src,
+            dec = subprocess.Popen([FF, "-v", "error", *(["-hwaccel", "videotoolbox"] if sys.platform == "darwin" else []), "-ss", f"{max(0, ta - 1.5):.4f}", "-copyts", "-i", src,
                                     "-vf", f"select='gte(t\\,{ta:.5f})*lt(t\\,{tb:.5f})',crop={cw}:{ch}:{cx}:{cy}", "-fps_mode", "passthrough",
                                     "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-            lf = subprocess.Popen([LIFT, str(cw), str(ch), px, py], stdin=dec.stdout, stdout=subprocess.PIPE)
+            lf = subprocess.Popen([*cmd, str(cw), str(ch), px, py], stdin=dec.stdout, stdout=subprocess.PIPE)
             dec.stdout.close()
             enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{cw}x{ch}", "-r", f"{fps:.6f}",
                                     "-i", "-", "-c:v", "libx264", "-crf", "6", "-pix_fmt", "yuv420p", part], stdin=lf.stdout)
             lf.stdout.close()
             procs += [dec, lf, enc]; parts.append(part)
-        for p in procs: p.wait()
+        statuses = [process.wait() for process in procs]
+        if any(statuses):
+            raise RuntimeError(f"Lift decode, segmentation or encode failed: {statuses}")
         lst = os.path.splitext(path)[0] + "_parts.txt"
-        open(lst, "w").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
+        with open(lst, "w", encoding="utf-8", newline="\n") as listing:
+            for part in parts:
+                basename = os.path.basename(part).replace("'", "'\\''")
+                listing.write(f"file '{basename}'\n")
         subprocess.run([FF, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", path], check=True)
         for p in parts + [lst]: os.remove(p)
 
@@ -131,7 +148,8 @@ def main():
         for m in skyline_masks(src, f0, n, mw // 2, mh // 2, band):
             enc.stdin.write(m.tobytes()); k += 1
         enc.stdin.close(); enc.wait()
-        if k != n: print(f"  note: {k} mask frames for {n} source frames")
+        if enc.returncode or k != n:
+            raise RuntimeError(f"Ground matte produced {k}/{n} frames (encoder {enc.returncode})")
 
     if kind == "lift":
         if not crop: raise SystemExit("--kind lift needs --crop X,Y,W,H")

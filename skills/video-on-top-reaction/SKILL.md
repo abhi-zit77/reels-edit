@@ -5,6 +5,15 @@ description: Turns 30 to 60 seconds of someone talking to camera into a vertical
 
 # Video on top, you below
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 One talking moment, 30 to 60 s, explained with real clips. Built in code: `pic.py` bakes the picture to one file, `words.py` writes
 the type, HyperFrames renders it at 240 fps and the frames are blended down for real motion blur.
 
@@ -13,6 +22,8 @@ A full plan to copy from: `examples/bakery-page/plan.py`. Two other openings for
 `examples/hook-onscreen` (on screen only). The examples have no footage with them, so read them for the shape.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (Apple Vision finds the face and cuts the speaker out; `swiftc` comes with the Xcode command line tools), `ffmpeg`, `npx`.
 - The shared Python from this repo's `install.sh` (`~/.cache/reels-edit/venv`), and the `reels-shared` and `glowing-keywords` skills.
@@ -100,6 +111,6 @@ an image tool already connected to Claude. Read `~/.claude/skills/reels-shared/d
 - `engine/`: copied into each project's `build/`. `base.py` (defaults), `pic.py`, `light.py`, `wall.py`, `codewall.py`, `words.py`, `mix.py`,
   `check.py`, `capcheck.py`, `scan.py`, `strips.py`, `lock.py`, `grid.py`, `ui/` (the app screen) and the `.sh` steps.
 - `tools/`: `cutreel.py`, `new_reel.py`, `refs.py`, `plan_template.txt`.
-- `assets/`: fonts, two whooshes and a calm music bed. The sounds and the music were made in code for this repo and are free to use.
+- `assets/`: fonts, two whooshes and a calm music bed. The Windows kit includes Sound instrumental beds and the upstream effects.
   Swap in your own licensed files if you like.
 - Film burns come from `reels-shared/kit/burns/v` (`FILM_BURNS` points somewhere else).

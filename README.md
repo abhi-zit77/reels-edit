@@ -1,10 +1,23 @@
 # Reels Edit
 
-31 video editing styles for [Claude Code](https://claude.com/claude-code). Each one is a skill: you give Claude your footage or an idea, name a style, and it plans, builds and renders the edit in code. No editing app.
+**Windows and Codex edition.** This fork includes the complete style catalog, native Windows media tools, a PowerShell launcher, and a Remotion overlay workflow alongside HyperFrames. Start with the [Windows installation and editing guide](WINDOWS.md). The Mac installation below describes the upstream workflow.
+
+The library contains 31 editing styles for Codex on Windows and the original [Claude Code](https://claude.com/claude-code) workflow on macOS. Give Codex footage or a brief and name the look you want. It uses every style in the matching category, assigns each contribution to a specific beat and keeps one focal graphic on screen at a time.
 
 There are styles for talking to camera, podcast clips, faceless explainers and long YouTube videos.
 
-## Install
+## Install on Windows
+
+Clone this fork and run the installer in PowerShell using 64-bit Python 3.11 or 3.12, Node 22+, Git for Windows, FFmpeg and ffprobe.
+
+```powershell
+git clone https://github.com/abhi-zit77/reels-edit
+Set-Location reels-edit
+.\install.ps1
+.\reels.ps1 category list camera
+```
+
+## Install on macOS
 
 You need a Mac, [Claude Code](https://claude.com/claude-code), [Node 22 or newer](https://nodejs.org), `ffmpeg`, `uv` and the Xcode command line tools.
 
@@ -122,13 +135,13 @@ Pictures cost money on your account, so Claude lists what it wants to make and a
 ## Make it yours
 
 - **Colours and fonts:** tell Claude, or change them at the top of the style's CSS. The default accent is orange.
-- **Music and sounds:** the ones included were made in code and are plain on purpose. Swap in tracks you have a licence for. `reels-shared/SKILL.md` explains how.
+- **Music and sounds:** this Windows kit includes the original sound effects and four Sound-generated instrumental beds. Swap in tracks you have a licence for. `reels-shared/SKILL.md` explains how.
 - **Film burns:** also made in code. Real burn footage looks better. Drop yours in with the same file names.
 - **Your own style:** copy a skill folder, rename it, and ask Claude to change the look. `docs/style.md` in most skills holds the rules.
 
 ## Good to know
 
-- Styles that cut you out of your background use Apple Vision, so they need a Mac. Some faceless styles may work on Linux, but that has not been tested.
+- Windows cutouts use RVM, U²-Net and EfficientSAM. The Mac implementation uses Apple Vision. See the [Windows media notes](skills/reels-shared/windows/NATIVE-MEDIA.md) for tooling, quality checks and model sources.
 - A 30 second reel with smooth motion can take several minutes or more to render.
 - Your footage stays on your computer while editing and rendering. Claude reads the transcript and still frames to do its work. If you use an image model, your picture prompts (and any reference picture you choose) go to that service.
 - `podcast-clip-styles` and `video-on-top-reaction` work with other people's clips. Use only footage you have the right to use.

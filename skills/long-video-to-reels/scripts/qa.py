@@ -8,7 +8,7 @@ import difflib, json, os, re, subprocess, sys
 # Needs <tools dir>/stt2 (setup.sh builds it into $REELS_HOME/_tools) and ffmpeg/ffprobe on PATH.
 # Transcribes in the language ingest.py recorded for the video (source.json "lang").
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reel_paths import GFX, FFMPEG, FFPROBE, TOOLS, source_info, work_of
+from reel_paths import GFX, FFMPEG, FFPROBE, TOOLS, source_info, tool_command, work_of
 OUT, RD = sys.argv[1], sys.argv[2]
 TOOLS = sys.argv[3] if len(sys.argv) > 3 else TOOLS
 FF, FP = FFMPEG, FFPROBE
@@ -41,7 +41,7 @@ if pk > -0.5: fails.append(f"true peak {pk:.1f} dBTP (want <= -1)")
 
 wav, js = f"{RD}/qa_audio.wav", f"{RD}/qa_words.jsonl"
 subprocess.run([FF, "-y", "-v", "error", "-i", OUT, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", wav], check=True)
-subprocess.run([f"{TOOLS}/stt2", wav, js], capture_output=True, text=True, check=True, env={**os.environ, "REELS_LANG": LANG})
+subprocess.run([*tool_command("stt2", TOOLS), wav, js], capture_output=True, text=True, check=True, env={**os.environ, "REELS_LANG": LANG})
 norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())
 plan = json.load(open(f"{RD}/words.json"))
 heard = [json.loads(l) for l in open(js) if l.strip()]

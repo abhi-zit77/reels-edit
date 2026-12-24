@@ -5,3 +5,11 @@ __pycache__/
 node_modules/
 .venv/
 renders/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.qa/
+.env
+.env.*
+*.dat
+.hyperframes/

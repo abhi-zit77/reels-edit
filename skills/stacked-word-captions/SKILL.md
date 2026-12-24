@@ -5,9 +5,20 @@ description: Turn 12 to 30 seconds of talking to camera, plus two or three b-rol
 
 # Stacked word captions
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 White words with a soft grey fall toward the baseline, squeezed together, on footage that never stops moving. `docs/style.md` has every number, what must stay the same and what should change. Read it before the first edit.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS: Apple Vision cuts out the head, so Xcode's command line tools (`swiftc`) are needed, plus ffmpeg and Node 22 or newer.
 - `install.sh` from this repo makes the Python environment (`~/.cache/reels-edit/venv`); `REELS_PYTHON` points the tool at another one.

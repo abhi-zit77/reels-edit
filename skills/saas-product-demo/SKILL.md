@@ -5,6 +5,15 @@ description: Make a product video for an app or SaaS (teaser, demo, launch film,
 
 # SaaS product demo: the product's real UI, rendered to video
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 The film is HTML: the product's own UI rebuilt from its CSS and markup, animated with GSAP and motion-toolkit, rendered frame by frame with HyperFrames. Every timing is a number. Read the `hyperframes` skill before writing compositions and the `motion-toolkit` skill before writing motion.
 
 **Needs:** macOS (what this was built and tested on), Node (for `npx`), `ffmpeg`, the reels-shared and motion-toolkit skills from this repo, HyperFrames' own skills, and the Python set up by the repo's installer. In every command here and in `references/`:

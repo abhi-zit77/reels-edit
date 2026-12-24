@@ -15,7 +15,7 @@
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from paths import FFMPEG, FFPROBE, G, HYPERFRAMES, SFX, load_words, tool  # noqa: F401
+from paths import FFMPEG, FFPROBE, G, HYPERFRAMES, SFX, load_words, tool, tool_command  # noqa: F401
 
 
 def load(W):

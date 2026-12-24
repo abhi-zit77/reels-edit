@@ -15,7 +15,7 @@ target = pathlib.Path(args[0]).expanduser()
 if not target.is_absolute() and len(target.parts) == 1:
     target = pathlib.Path(os.environ.get("REELS_HOME", "~/reels")).expanduser() / target
 target = target.resolve()
-venv = pathlib.Path("~/.cache/reels-edit/venv/bin/python").expanduser()
+venv = pathlib.Path(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python").expanduser()
 PY = str(venv) if venv.exists() else sys.executable
 name = args[args.index("--name") + 1] if "--name" in args else target.name
 skill = pathlib.Path(__file__).resolve().parent.parent
@@ -27,7 +27,7 @@ idx = target / "index.html"; idx.write_text(idx.read_text().replace("__NAME__", 
 for f in ("compositions/reveal.html", "compositions/end.html", "compositions/feature.html"):
     p = target / f; p.write_text(p.read_text().replace('"Product"', '"' + name + '"').replace(">Product<", ">" + name + "<"))
 ae = skill.parent / "motion-toolkit" / "ae-motion.js"
-if not ae.exists(): ae = pathlib.Path("~/.claude/skills/motion-toolkit/ae-motion.js").expanduser()
+if not ae.exists(): ae = (pathlib.Path(os.environ.get("REELS_SKILLS_DIR", "~/.claude/skills")).expanduser() / "motion-toolkit/ae-motion.js")
 if not ae.exists(): sys.exit("motion-toolkit is not installed (~/.claude/skills/motion-toolkit): install it first")
 shutil.copy(ae, target / "assets" / "ae-motion.js")
 for tool in ("vo_place.py", "music_build.py"):

@@ -5,11 +5,22 @@ description: Make a faceless 9:16 explainer of about 24 seconds that looks like 
 
 # Paper cut-out explainer
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A 23.6 second narrated reel, 1080x1920, 29.97 fps, no speaker on screen. It is one finished film you copy and make your own.
 The story inside is an invented example about a town and its cinema. Every piece is a separate paper cutout with its own
 sway, so nothing is a flat picture.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (the newspaper and the yellow tag use Bodoni, which macOS has; elsewhere they fall back to Georgia), `ffmpeg`, Node (for
   `npx`), and the Python environment from this repo's `install.sh`: `PY=~/.cache/reels-edit/venv/bin/python`
@@ -124,4 +135,4 @@ template/assets/       cutouts, papers, fonts              tools/render.sh    fa
 licences/              the fonts' licences
 ```
 
-The sounds and music beds in `reels-shared` were made in code and are free to use. Swap in your own licensed files if you like.
+The shared kit contains original upstream effects and Sound-generated music beds. Swap in your own licensed files if you like.

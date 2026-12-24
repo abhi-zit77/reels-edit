@@ -161,7 +161,7 @@ Voice at 1.0, music bed at 0.26 (`reels-shared/kit/music/bed-upbeat.wav` by defa
 
 Every `<audio>` needs an `id`, `class="clip"`, `data-start`, `data-duration`, `data-track-index`, `data-volume`.
 Two sounds that overlap need different track indexes. Target about -14 LUFS with peaks under -1 dBFS (`finish.sh`
-prints both). The effects and the music beds were made in code and are free to use; swap in
+prints both). The upstream effects and Sound instrumental beds can be replaced with
 your own licensed files if you like.
 
 ## 9. Kit helpers (in every index.html, from engine/kit.js)

@@ -5,6 +5,20 @@ description: Turn a 15 to 45 second talking clip into a 9:16 explainer reel with
 
 # Gradient backdrop explainer
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+For English speech, install the optional Wav2Vec2 aligner once with
+`& $py (Join-Path (Split-Path $run) 'optional_tools.py') alignment`.
+The first install downloads the CPU model. Later runs use the cached weights.
+The edit keeps Faster-Whisper's word times for other detected languages.
+
+
 Someone explains one thing. Their head stays in front of a dark, still, two-tone gradient; the parts of the thing are screens on
 the same canvas, and the camera whips to each one as it is said. The real room comes back for the hook, the question and
 the end. The numbers behind every choice are in [docs/style.md](docs/style.md); read it before writing a film.
@@ -13,6 +27,8 @@ the end. The numbers behind every choice are in [docs/style.md](docs/style.md); 
 talking, on dark, flat graphics built from type and app screens.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (the head cutout uses Apple Vision through `swiftc`), ffmpeg, Node 22 or newer and Google Chrome (`CHROME` points to another Chrome).
 - `install.sh` from this repo makes the Python environment (`~/.cache/reels-edit/venv`); `REELS_PYTHON` points the tool at another one.

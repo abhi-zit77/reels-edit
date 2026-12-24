@@ -15,8 +15,8 @@ move words wrongly; the stamps plus hand corrections where the envelope and a sl
 Check first: a word after a pause, a number, the last word before a cut, the first word after a cut."""
 import sys, os, json, subprocess, struct, math, tempfile
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
-from paths import FFMPEG as FF, tool
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
+from paths import FFMPEG as FF, tool_command
 
 
 def env(audio, a, b):
@@ -37,7 +37,7 @@ def hear(audio, a, b):
     wp, jp = f"{tmp}/s.wav", f"{tmp}/s.jsonl"
     subprocess.run([FF, "-v", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", audio, "-ac", "1", "-ar", "16000",
                     "-af", "afade=t=in:d=0.006,adelay=300,apad=pad_dur=0.6", wp])
-    subprocess.run([tool("stt2"), wp, jp], capture_output=True)
+    subprocess.run([*tool_command("stt2"), wp, jp], capture_output=True)
     return " ".join(json.loads(l)["w"].strip() for l in open(jp)) if os.path.exists(jp) else "?"
 
 

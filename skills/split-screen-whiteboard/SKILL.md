@@ -5,9 +5,20 @@ description: Turn raw talking footage into a 9:16 reel with a white grid board o
 
 # Split-screen whiteboard reel
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 Read `docs/style.md` before writing any scene. `examples/bakery-video-steps/` is a full 50 s example with one body and four hooks.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS with ffmpeg and Node 22 or newer. `install.sh` from this repo makes the Python environment (`~/.cache/reels-edit/venv`). `REELS_PYTHON` points the tool at another Python.
 - HyperFrames 0.10.41, fetched with npx on the first build, and an internet connection at build time (the animation library loads from a CDN).
@@ -70,5 +81,5 @@ examples/bakery-video-steps/   reel.json, captions, scenes and sounds of a made-
 ```
 
 The accent is orange `#e8501f`: `--orange` in `engine/board.css` sets it for the shared parts, and the example's scenes and `parts.py` use the same code directly.
-The sounds, music and burns were made in code for this repo and are free to use. To use your own licensed files, keep the same names, or point `music` in `reel.json` at your track.
+The Windows kit includes Sound instrumental beds and the upstream effects. To use your own licensed files, keep the same names, or point `music` in `reel.json` at your track.
 Logos belong to their owners; use them only to name the product.

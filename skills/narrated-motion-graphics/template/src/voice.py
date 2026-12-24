@@ -13,6 +13,14 @@ the music's events. anchors.json is a list, in script order:
 (script word index: share), which are words to pause AFTER, somewhere between the previous anchor and this
 one. Pick slots where the picture wants a beat anyway (after a big word). "event" may also be a number of seconds.
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import json, os, pathlib, subprocess, difflib, re, sys
 import numpy as np
 
@@ -37,12 +45,12 @@ def transcribe(tr):
     """word timings for tr/vo.wav: faster-whisper through the reels-shared skill, else HyperFrames' own recogniser"""
     out = tr / "transcript.json"; out.unlink(missing_ok=True); log = ""
     skills = pathlib.Path(os.environ.get("CLAUDE_SKILLS_DIR", "~/.claude/skills")).expanduser()
-    tool, venv = skills / "reels-shared" / "tools" / "transcribe.py", pathlib.Path("~/.cache/reels-edit/venv/bin/python").expanduser()
+    tool, venv = skills / "reels-shared" / "tools" / "transcribe.py", pathlib.Path(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python").expanduser()
     if tool.exists():
         r = subprocess.run([str(venv) if venv.exists() else sys.executable, str(tool), "vo.wav", "-o", "transcript.json"], cwd=tr, capture_output=True, text=True)
         log = r.stderr or r.stdout
         if out.exists(): return [{"text": w["w"], "start": w["s"], "end": w["e"]} for w in json.load(open(out))]
-    r = subprocess.run(["npx", "--yes", HF, "transcribe", "vo.wav", "--json"], cwd=tr, capture_output=True, text=True)
+    r = subprocess.run([*hf_argv(HF), "transcribe", "vo.wav", "--json"], cwd=tr, capture_output=True, text=True)
     if out.exists(): return json.load(open(out))
     sys.exit("speech recognition gave no transcript. Run the repo's install.sh (it sets up faster-whisper). The first run downloads\n"
              "a speech model and needs a connection. Last output:\n" + (log or r.stderr or r.stdout)[-600:])

@@ -16,7 +16,7 @@ Each chunk is its own composition with its own Flow, starting on the framing the
 frames where nothing moves. The voice and SFX are one global track (render_reel audio), so no sound crosses a join.
 """
 import json, os, subprocess, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from ytkit import Comp, hf
 from flowkit import Flow, Board, Words, ico, T
 from paths import FFMPEG as FF, FFPROBE as FP, HOME
@@ -24,7 +24,7 @@ from paths import FFMPEG as FF, FFPROBE as FP, HOME
 HERE = os.path.dirname(os.path.abspath(__file__))
 opt = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else HERE if os.path.exists(f"{HERE}/words.json") else f"{HOME}/full-example"
-RD = OUT if os.path.exists(f"{OUT}/words.json") else os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts/example")
+RD = OUT if os.path.exists(f"{OUT}/words.json") else os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts/example")
 P = f"{OUT}/gfx"                                      # base.mp4 (the graded base) and one c<k>/ folder per chunk
 FPS = 30000 / 1001
 CHUNK = float(opt("--chunk", 180))                    # about this long, seconds: a chunk of 3 minutes renders and re-renders comfortably
@@ -238,7 +238,7 @@ if __name__ == "__main__":
         # HyperFrames can render one frame past a chunk's end (it rounds the frame count up): cut each at its own frame count
         # (the chunk renders have no B-frames, so a stream-copy outpoint is frame exact; the outpoint is also where the next
         # chunk's timestamps start, so it sits 0.1 ms before the extra frame, not half a frame)
-        open(lst, "w").write("".join(f"file '{P}/c{k}/video.mp4'\noutpoint {(NB[k + 1] - NB[k]) / FPS - .0001:.6f}\n" for k in range(len(BOUNDS) - 1)))
+        open(lst, "w").write("".join(f"file 'c{k}/video.mp4'\noutpoint {(NB[k + 1] - NB[k]) / FPS - .0001:.6f}\n" for k in range(len(BOUNDS) - 1)))
         subprocess.run([FF, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", f"{OUT}/edit_audio.wav", "-map", "0:v:0", "-map", "1:a:0",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-af", "afade=t=in:st=0:d=0.05", "-shortest", "-movflags", "+faststart", out], check=True)
         print("joined ->", out); sys.exit()

@@ -57,7 +57,12 @@ def main():
     cut = ["-ss", "%.3f" % A.start] + (["-t", "%.3f" % A.dur] if A.dur else [])
     run("ffmpeg", "-v", "error", "-y", *cut, "-i", A.clip, "-an", "-vf", "fps=30000/1001" + (",tpad=stop_mode=clone:stop_duration=%.3f" % A.hold if A.hold else ""), "-c:v", "libx264", "-crf", "10", "-preset", "fast", "-pix_fmt", "yuv420p", P + "/src/base.mp4")
     run("ffmpeg", "-v", "error", "-y", *cut, "-i", A.voice or A.clip, "-vn", *(["-af", "apad=pad_dur=%.3f" % A.hold] if A.hold else []), "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", P + "/assets/audio/voice.wav")
-    n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", P + "/src/base.mp4"], capture_output=True, text=True).stdout.strip())
+    counts = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
+         "-show_entries", "stream=nb_read_packets", "-of", "json", P + "/src/base.mp4"],
+        capture_output=True, text=True, check=True,
+    )
+    n = int(json.loads(counts.stdout)["streams"][0]["nb_read_packets"])
     clip = n * FR
     if clip < 7:
         sys.exit("the clip is %.1f s; the starter needs at least 7 s" % clip)
@@ -78,7 +83,9 @@ def main():
         for x in raw:
             s, e = g(x, ("s", "start")) - A.start, g(x, ("e", "end")) - A.start
             if -0.05 <= s < clip - A.hold:
-                W.append({"w": str(g(x, ("w", "word", "text"))).strip(), "s": round(max(0, s), 3), "e": round(e, 3)})
+                start = max(0.0, s)
+                end = max(start, min(e, clip - A.hold))
+                W.append({"w": str(g(x, ("w", "word", "text"))).strip(), "s": round(start, 3), "e": round(end, 3)})
         json.dump(W, open(P + "/words.json", "w"))
         open(P + "/words.txt", "w").write("\n".join("%6.2f  %6.2f  f%-4d %s" % (w["s"], w["e"], round(w["s"] / FR), w["w"]) for w in W) + "\n")
         print("words.txt: %d words (start, end, frame, word)" % len(W))

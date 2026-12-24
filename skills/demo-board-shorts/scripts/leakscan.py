@@ -22,17 +22,16 @@ DEFAULT = [r"\bapp\.[a-z0-9-]+\.[a-z]{2,}", r"https?://[a-z0-9-]+\.[a-z]",
            r"[A-Za-z0-9._%+-]+@(?!x+\.)[A-Za-z0-9.-]+\.[a-z]{2,}", r"\bsk-[A-Za-z0-9]{8,}", r"\b(api[_ -]?key|secret|token)\s*[:=]",
            r"[a-z0-9-]+\.[a-z]{2,}\S*/mcp\b", r"\bBearer\s+[A-Za-z0-9]"]   # a masked address ("https://••••/mcp") passes
 rx = re.compile("|".join(DEFAULT + pats), re.I)
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
-from reel_paths import FFMPEG as FF, TOOLS  # noqa: E402
-ocr = f"{TOOLS}/ocr"
-if not os.path.exists(ocr): sys.exit("no OCR tool: run bash ~/.claude/skills/long-video-to-reels/scripts/setup.sh once")
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
+from reel_paths import FFMPEG as FF, tool_command  # noqa: E402
+ocr = tool_command("ocr")
 tmp = tempfile.mkdtemp(prefix="leakscan-")
 try:
     subprocess.run([FF, "-v", "error", "-i", video, "-vf", f"fps={fps}", f"{tmp}/f_%05d.png"], check=True)
     hits = {}
     for f in sorted(glob.glob(f"{tmp}/f_*.png")):
         j = f[:-4] + ".json"
-        subprocess.run([ocr, f, j], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([*ocr, f, j], check=True, stdout=subprocess.DEVNULL)
         if not os.path.exists(j): continue
         t = (int(f[-9:-4]) - 1) / fps
         for l in json.load(open(j)).get("lines", []):

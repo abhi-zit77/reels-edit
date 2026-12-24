@@ -1,0 +1,16 @@
+{
+  "kind": "generated illustration",
+  "tool": "Codex ImageGen",
+  "line": "The handoff used to take most of the morning.",
+  "request": {
+    "prompt": "A single analogue desk timer on a warm cream worktable, soft side light, quiet editorial product photograph. Timer in the lower right, clear space above for the headline. No lettering. Compose for a 9:16 frame. Keep the subject and essential detail inside the planned crop. Leave any requested text space empty.",
+    "transparent_background": false
+  },
+  "aspect": "9:16",
+  "dimensions": [
+    941,
+    1672
+  ],
+  "file": "image.png",
+  "sha256": "63b354a5a929e4ab37db39361688ba8ccd2bc2492e14df3435db8cdb1efa73e0"
+}

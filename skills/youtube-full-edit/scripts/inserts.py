@@ -45,7 +45,7 @@ class Insert:
         if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(self.base): return dst
         if not os.path.exists(self.base): raise SystemExit(f"render the base first: {self.base}")
         cmd = [FF, "-nostdin", "-y", "-v", "error", "-ss", f"{self.t0 - self.base_t0:.4f}", "-i", self.base, "-t", f"{self.c.D:.4f}",
-               "-an", "-c:v", "h264_videotoolbox", "-b:v", "60M", "-pix_fmt", "yuv420p", "-r", FPS, dst]
+               "-an", "-c:v", ("h264_videotoolbox" if sys.platform == "darwin" else "libx264"), "-b:v", "60M", "-pix_fmt", "yuv420p", "-r", FPS, dst]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode: raise SystemExit(r.stderr[-800:])
         return dst
@@ -62,7 +62,7 @@ class Insert:
         return self.out
 
 
-def assemble(base, inserts, out, vcodec=("-c:v", "hevc_videotoolbox", "-b:v", "24M", "-tag:v", "hvc1")):
+def assemble(base, inserts, out, vcodec=("-c:v", ("hevc_videotoolbox" if sys.platform == "darwin" else "libx265"), "-b:v", "24M", "-tag:v", "hvc1")):
     """Lay every rendered insert over the base at its edit time and copy the base audio. Inserts must not overlap."""
     ins = sorted(inserts, key=lambda i: i.t0)
     for a, b in zip(ins, ins[1:]):
@@ -85,7 +85,7 @@ def assemble(base, inserts, out, vcodec=("-c:v", "hevc_videotoolbox", "-b:v", "2
     return out
 
 
-def join(parts, out, vcodec=("-c:v", "hevc_videotoolbox", "-b:v", "24M", "-tag:v", "hvc1")):
+def join(parts, out, vcodec=("-c:v", ("hevc_videotoolbox" if sys.platform == "darwin" else "libx265"), "-b:v", "24M", "-tag:v", "hvc1")):
     """Concatenate finished pieces (e.g. youtube-hook-intro's intro.mp4, then the body edit) into one upload.
     Re-encodes the picture once, so the pieces may differ in codec; they must share size and frame rate."""
     args = sum((["-i", p] for p in parts), [])

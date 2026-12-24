@@ -2,7 +2,7 @@
 paper with their head breaking out over its top edge, full-screen b-roll cards slide through, and captions come in three
 voices (black grotesk on the paper, two-tier serif + grotesk on the full shot, italic serif caps over footage).
 
-    import sys, os; sys.path.insert(0, os.path.expanduser("~/.claude/skills/paper-pop-out/scripts"))
+    import sys, os; sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "paper-pop-out/scripts"))
     from paperkit import PaperReel
     r = PaperReel(RD, P, keywords=["bread", "morning", "orders"])
     at = r.at
@@ -22,7 +22,7 @@ The accent colour comes from the brand file (long-video-to-reels/reference/brand
 """
 import json, os, re, shutil, subprocess, sys
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from reelkit import Reel, _esc, _norm  # noqa: E402
 from reel_paths import FFMPEG, FFPROBE, PY, SHARED  # noqa: E402
 
@@ -647,9 +647,9 @@ class PaperReel(Reel):
 
     def _base_h(self):
         """pixel height of base.mp4 (the source's own size)"""
-        r = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0",
-                            f"{self.P}/base.mp4"], capture_output=True, text=True).stdout.strip()
-        return int(r) if r.isdigit() else 2160
+        r = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "json",
+                            f"{self.P}/base.mp4"], capture_output=True, text=True, check=True)
+        return int(json.loads(r.stdout)["streams"][0]["height"])
 
     def _head_tops(self, clips):
         """(t, screen y of the top of the head in split) for every frame of the head cut-outs (lift masks only)"""
@@ -739,8 +739,10 @@ class PaperReel(Reel):
             vids = "".join(f'<video id="vpop{k}" src="{n}" muted playsinline data-start="{s:.3f}" data-duration="{d:.3f}" '
                            f'data-media-start="0.045" data-track-index="{3 + k}"></video>' for k, (s, d, n) in enumerate(clips))
             if self.pop_crop:          # each cropped clip sits at its place in the full frame (percent of base.mp4)
-                bw, bh = (int(v) for v in subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries",
-                          "stream=width,height", "-of", "csv=p=0", f"{self.P}/base.mp4"], capture_output=True, text=True).stdout.strip().split(","))
+                probe = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height", "-of", "json", f"{self.P}/base.mp4"], capture_output=True, text=True, check=True)
+                stream = json.loads(probe.stdout)["streams"][0]
+                bw, bh = stream["width"], stream["height"]
                 x, y, w, h = self.pop_crop
                 box = f"left:{x / bw * 100:.4f}%;top:{y / bh * 100:.4f}%;width:{(w // 2 * 2) / bw * 100:.4f}%;height:{(h // 2 * 2) / bh * 100:.4f}%"
                 vids = re.sub(r'(<video [^>]*></video>)', lambda m: f'<div class="pzpc" style="{box}">{m.group(1)}</div>', vids)

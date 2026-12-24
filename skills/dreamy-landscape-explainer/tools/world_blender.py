@@ -180,7 +180,12 @@ co.location = R.get("cam", [0, -3.2, 1.55] if KIND == "hill" else [0, -7, 5.2]);
 cam.lens = R.get("lens", 28); cam.dof.use_dof = True; cam.dof.focus_distance = R.get("focus", 15.5 if KIND == "hill" else 26); cam.dof.aperture_fstop = R.get("fstop", .55 if KIND == "hill" else 1.2); cam.clip_end = 400
 sc.render.resolution_x, sc.render.resolution_y = W, round(W * 16 / 9); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = OUT; sc.view_settings.view_transform = "Standard"
 if R.get("engine", "eevee") == "eevee":
-    sc.render.engine = "BLENDER_EEVEE"; ev = sc.eevee; ev.taa_render_samples = SPP
+    try:
+        sc.render.engine = "BLENDER_EEVEE"
+    except TypeError:
+        # Blender 4.2–4.5 exposes the same renderer under its transition name.
+        sc.render.engine = "BLENDER_EEVEE_NEXT"
+    ev = sc.eevee; ev.taa_render_samples = SPP
     for k, val in (("use_raytracing", True), ("use_shadows", True), ("bokeh_max_size", 200)):
         try: setattr(ev, k, val)
         except Exception as x: print("eevee", k, x)

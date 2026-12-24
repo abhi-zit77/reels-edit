@@ -5,6 +5,15 @@ description: Make a narrated motion-graphics video from a script, entirely in co
 
 # Narrated motion graphics
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A script goes in. A 30-90 second video comes out: a voice, music, sound, and a picture that is one HTML
 page drawn from time and rendered frame by frame. Type, diagrams and UI are code. Photographs and moving
 footage, when the look wants them, are supplied or generated and placed by the same code.

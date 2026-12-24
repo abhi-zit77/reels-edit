@@ -5,6 +5,15 @@ description: Edits the first 15 to 40 seconds of a talking YouTube video into a 
 
 # YouTube hook intro
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 The first seconds decide whether the rest gets watched. This intro is the speaker talking, cut tight, with their own words landing beside
 them, the numbers they say counting up next to them, and a few quick cards of real screens.
 
@@ -15,6 +24,8 @@ python3 ~/.claude/skills/youtube-hook-intro/scripts/hook_template.py --snap 1.5,
 ```
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (on-device speech recognition, AVFoundation rendering), Node, `ffmpeg` on PATH, and this repo's Python environment.
 - **youtube-full-edit**: the engine (`ytkit.py`, `flowkit.py`), screen captures, grading and music. Run its `scripts/setup.sh` once.
@@ -115,4 +126,4 @@ an image tool already connected to Claude. Read `~/.claude/skills/reels-shared/d
 - Every word on screen is something the speaker says, or a fact visible in a capture.
 - No emails, phone numbers, customer names, revenue, private addresses or keys in a capture.
 - Real logos when a product is named, and only ones you may use.
-- Music and sounds default to the free kit in `reels-shared`, made in code. Swap in your own licensed files if you have them.
+- Music and effects default to the shared kit with original Sound instrumentals. Swap in your own licensed files if you have them.

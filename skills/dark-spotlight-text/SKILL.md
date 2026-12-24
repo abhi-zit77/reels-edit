@@ -5,6 +5,15 @@ description: Turn a short talking clip (10 to 30 seconds, already cut) into a 9:
 
 # Dark spotlight text
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A dense 9:16 type edit for a short talking clip, in code (HyperFrames: HTML + GSAP, rendered frame by frame).
 Worked example: `examples/bake-rye/index.html` (18 s, 5 scenes; its NOTE.md has the scene and cut tables).
 
@@ -20,6 +29,8 @@ Also load the `hyperframes` skill for the render contract (its rules are why the
 - Nothing private readable on screen (a desk monitor, for example).
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS (Helvetica Neue and Snell Roundhand are system fonts) with Xcode's command line tools (`swiftc`, for the Apple
   Vision mattes), `ffmpeg`, Node (`npx hyperframes`, 0.10.41 was used) and the Python made by this repo's `install.sh`.
@@ -125,4 +136,4 @@ assets/fonts        Inter Tight, the fallback (open licence)
 docs/style.md       the look, piece by piece examples/bake-rye/ a whole film to read
 ```
 
-Music defaults to `reels-shared/kit/music/bed-steady.wav`, also made in code.
+Music defaults to `reels-shared/kit/music/bed-steady.wav`, an original Sound instrumental.

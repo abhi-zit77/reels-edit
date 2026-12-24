@@ -29,6 +29,7 @@ spec.json (paths are relative to the project folder):
   cutout                optional, macOS: {crop: [x, y, w, h], pick: [px, py], keep: [x, y, w, h], feather}: lifts the
                         person or object in the b-roll and lays it over everything until the closing line
 """
+from pathlib import Path
 import json, math, os, pathlib, subprocess, sys
 
 import numpy as np

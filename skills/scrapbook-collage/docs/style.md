@@ -129,7 +129,7 @@ belongs to something visible.
 
 Every `<audio>` needs an `id`, `class="clip"`, `data-start`, `data-duration`, `data-volume`, and no two on one
 `data-track-index` may overlap. Aim for about -14 LUFS with peaks under -1 dBFS (`finish.sh` prints both). The
-effects and the music beds were made in code and are free to use; swap in your own licensed files if you like.
+The upstream effects and Sound instrumental beds can be replaced with your own licensed files if you like.
 
 ## 7. Kit helpers (in every index.html, from engine/kit.js)
 

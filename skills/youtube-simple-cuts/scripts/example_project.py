@@ -3,13 +3,14 @@
 setup(name) copies the transcript, cut list and head-jump scores to ~/reels/<name>/work, captures the sample menu page, and
 makes a plain stand-in for the base clip. Returns (work folder, graphics folder, screens folder).
 """
+from pathlib import Path
 import os, shutil, subprocess, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from paths import HOME, FFMPEG
 from timeline import load
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ENGINE = os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts")
+ENGINE = os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts")
 
 
 def setup(name):
@@ -17,7 +18,7 @@ def setup(name):
     os.makedirs(S, exist_ok=True); os.makedirs(P, exist_ok=True)
     for f in ("words.jsonl", "keep.json", "edl.json", "headdiff.txt"): shutil.copyfile(f"{HERE}/example/{f}", f"{W}/{f}")
     if not os.path.exists(f"{S}/menu.png"):
-        subprocess.run(["node", f"{ENGINE}/capture.mjs", f"file://{HERE}/example/menu.html", f"{S}/menu.png",
+        subprocess.run(["node", f"{ENGINE}/capture.mjs", (Path(HERE) / "example/menu.html").resolve().as_uri(), f"{S}/menu.png",
                         "--find", "Order by noon for the next morning", "--select", "#start"], check=True)
     if not os.path.exists(f"{P}/base.mp4"):
         D = load(W).total

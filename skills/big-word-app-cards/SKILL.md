@@ -5,6 +5,15 @@ description: Turn a short talking clip (10 to 30 seconds, already cut, 16:9) int
 
 # Big word and app cards
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A dense 9:16 edit of a short talking clip, in code (HyperFrames: HTML + GSAP, rendered frame by frame). The worked
 example is `examples/pottery-lesson/index.html` (17 s, four scenes). The look, part by part, is in `docs/style.md`; read it
 before writing a scene. Load the `hyperframes` skill for the render contract.
@@ -18,6 +27,8 @@ before writing a scene. Load the `hyperframes` skill for the render contract.
 - Nothing private on screen: the room is full frame here, so look at what is behind the speaker.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - The `glass-ui-graphics` skill from this repo beside this one (its scaffold and render tools are used here).
 - `ffmpeg`, Node (`npx hyperframes`, 0.10.41 was used) and the Python made by this repo's `install.sh`. Made and tested

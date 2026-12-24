@@ -8,7 +8,7 @@ For a 2 minute sample, render the base for just that range and say where it star
     ~/reels/_tools/render SRC work/edl.json gfx/base.mp4 work/plan 4k:<S>:<dur>   ->  RawEdit(W, P, base_t0=S)
 """
 import os, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-simple-cuts/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-simple-cuts/scripts"))
 from raw_kit import RawEdit
 
 if len(sys.argv) > 1 and not sys.argv[1].startswith("--"):

@@ -5,6 +5,15 @@ description: Turn a long talking video (YouTube video, podcast, course lesson, p
 
 # Long video to reels
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A long video goes in. Three to five vertical reels come out, each built from one moment. The look:
 
 - the speaker full-frame, morphing to a split layout with graphics on top;
@@ -16,6 +25,8 @@ A long video goes in. Three to five vertical reels come out, each built from one
 Read `reference/style.md` before you design a reel.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - **macOS**, with the Xcode command line tools (`xcode-select --install`), Node 22+, Python 3 and `ffmpeg` on the PATH.
 - The repo's `install.sh` run once. It installs `reels-shared` (sounds, music, film burns, the phone checker) and the Python in `~/.cache/reels-edit/venv`.

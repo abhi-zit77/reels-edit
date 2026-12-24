@@ -4,58 +4,71 @@
   ],
   "skills": {
     "split-screen-whiteboard": {
+      "contribution": "Draw the relationship the speaker explains in the upper stage.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "numbered-list-overlay": {
+      "contribution": "Reveal the next item as it is spoken and keep its example with it.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "gradient-backdrop-explainer": {
+      "contribution": "Separate the speaker from a tonal background so a diagram reads.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "giant-text-behind-head": {
+      "contribution": "Occlude one short hook or payoff with the speaker's real silhouette.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "stacked-word-captions": {
+      "contribution": "Set a key phrase in a compact, word-timed stack.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "video-on-top-reaction": {
+      "contribution": "Pair the speaker's reaction with the relevant clip in the upper panel.",
       "group": "On camera (vertical)",
       "needs": [
         "glowing-keywords"
       ]
     },
     "dark-spotlight-text": {
+      "contribution": "Hold a quiet line with restrained lighting and a single headline.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "glass-ui-graphics": {
+      "contribution": "Give a process step or real data point a legible glass card.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "big-word-app-cards": {
+      "contribution": "Pair one anchor word with the app or example it names.",
       "group": "On camera (vertical)",
       "needs": [
         "glass-ui-graphics"
       ]
     },
     "scrapbook-collage": {
+      "contribution": "Use a cut paper edge or a single tactile artifact to mark a memory or example.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "glowing-keywords": {
+      "contribution": "Light one spoken keyword at its point of emphasis.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "chrome-serif-text": {
+      "contribution": "Give a short title or payoff a restrained metallic type treatment.",
       "group": "On camera (vertical)",
       "needs": []
     },
     "paper-pop-out": {
+      "contribution": "Let the subject cross the boundary of a paper band at a reveal.",
       "group": "On camera (vertical)",
       "needs": [
         "long-video-to-reels",
@@ -63,6 +76,7 @@
       ]
     },
     "demo-board-shorts": {
+      "contribution": "Show a real step or comparison in the board above the speaker.",
       "group": "On camera (vertical)",
       "needs": [
         "long-video-to-reels",
@@ -71,62 +85,74 @@
       ]
     },
     "long-video-to-reels": {
+      "contribution": "Choose a complete spoken thought and check both ends of each retained word.",
       "group": "On camera (vertical)",
       "needs": [
         "motion-toolkit"
       ]
     },
     "podcast-clip-styles": {
+      "contribution": "Design each sentence around one visual idea and land type on the actual speech.",
       "group": "Podcast clips",
       "needs": []
     },
     "dreamy-landscape-explainer": {
+      "contribution": "Establish the setting with a slowly moving atmospheric plate.",
       "group": "Faceless",
       "needs": []
     },
     "museum-poster-reel": {
+      "contribution": "Frame a sourced object as an exhibit with a concise label.",
       "group": "Faceless",
       "needs": []
     },
     "paper-cutout-explainer": {
+      "contribution": "Build an explanation by revealing cut-paper subjects in order.",
       "group": "Faceless",
       "needs": []
     },
     "clean-grey-explainer": {
+      "contribution": "Give the densest idea a calm, high-contrast diagram and a readable hold.",
       "group": "Faceless",
       "needs": [
         "motion-toolkit"
       ]
     },
     "product-launch-promo": {
+      "contribution": "Create a short setup, reveal and payoff from the subject of the film.",
       "group": "Faceless",
       "needs": [
         "motion-toolkit"
       ]
     },
     "feature-news-reel": {
+      "contribution": "Show the precise feature change or changed detail in a screen or callout.",
       "group": "Faceless",
       "needs": [
         "motion-toolkit"
       ]
     },
     "faceless-broll-reel": {
+      "contribution": "Place the illustrative shot alongside the phrase it helps explain.",
       "group": "Faceless",
       "needs": []
     },
     "narrated-motion-graphics": {
+      "contribution": "Time the movement and scene transitions to the narration.",
       "group": "Faceless",
       "needs": [
         "motion-toolkit"
       ]
     },
     "saas-product-demo": {
+      "contribution": "Direct attention through a verified interface or a clearly illustrative sequence of steps.",
       "group": "Faceless",
       "needs": [
         "motion-toolkit"
       ]
     },
     "youtube-split-captions": {
+      "contribution": "Place a key phrase on both sides of the speaker without covering the face.",
       "group": "YouTube (wide)",
       "needs": [
         "youtube-full-edit",
@@ -136,6 +162,7 @@
       ]
     },
     "youtube-hook-intro": {
+      "contribution": "Build the opening from a payoff the full video actually delivers.",
       "group": "YouTube (wide)",
       "needs": [
         "youtube-full-edit",
@@ -145,10 +172,12 @@
       ]
     },
     "flower-collage-intro": {
+      "contribution": "Use a brief tactile collage transition or title accent in the opening.",
       "group": "YouTube (wide)",
       "needs": []
     },
     "youtube-full-edit": {
+      "contribution": "Build the main edit, voice mix, chapters and timed figures on one timeline.",
       "group": "YouTube (wide)",
       "needs": [
         "motion-toolkit",
@@ -157,6 +186,7 @@
       ]
     },
     "youtube-broll-edit": {
+      "contribution": "Place a relevant cutaway over speech at the moment it supplies evidence.",
       "group": "YouTube (wide)",
       "needs": [
         "youtube-full-edit",
@@ -165,6 +195,7 @@
       ]
     },
     "youtube-simple-cuts": {
+      "contribution": "Tighten an exchange while preserving breaths, sentence meaning and continuity.",
       "group": "YouTube (wide)",
       "needs": [
         "youtube-full-edit",

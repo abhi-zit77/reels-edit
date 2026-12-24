@@ -44,7 +44,7 @@ Never rip sounds or music from other videos, songs or platforms.
 
 ## Music, when it's used
 
-- **Tracks:** four free beds ship in `~/.claude/skills/reels-shared/kit/music/` (`bed-upbeat`, `bed-calm`, `bed-steady`, `bed-warm-pulse`), made in code and free to use. Any track you are licensed to use works too.
+- **Tracks:** four free beds ship in `~/.claude/skills/reels-shared/kit/music/` (`bed-upbeat`, `bed-calm`, `bed-steady`, `bed-warm-pulse`), generated with Sound for this edition. Any track you are licensed to use works too.
 - **Choosing:** instrumental only. Match the mood and the BPM to the pacing. Under talking, keep it sparse: soft keys, pads, light percussion. Use an instruments-only stem if the full mix is busy.
 - **Length:** reels loop, so use a loopable edit at the reel's exact length if the library offers one, or trim on a bar line.
 - **Mixing:** `scripts/music.py WORK --video <final.mp4> --music <track.wav> --fade-out 0`.

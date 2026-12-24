@@ -5,9 +5,24 @@ description: Make a faceless 9:16 how-to reel where each step plays out in a sof
 
 # Dreamy landscape explainer
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+The included landscapes work immediately. To build a new Blender landscape, use
+your installed Blender or run `& $py (Join-Path (Split-Path $run) 'optional_tools.py') blender` once.
+Preview a recipe with `& $py $run dreamy-landscape-explainer/tools/world.py cream-valley --draft --out C:\Edits\valley.jpg`.
+
+
 A faceless, narrated how-to. The dream landscape gives it a mood; the glass cards do the explaining. Every step on screen is something the viewer could do themselves. 1080x1920, 60 fps.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS or Linux, ffmpeg, Node, Google Chrome, and the Python environment from this repo's `install.sh`
 - The `reels-shared` skill next to this one (sounds and music beds). `install.sh` installs it.
@@ -73,4 +88,4 @@ an image tool already connected to Claude. Read `~/.claude/skills/reels-shared/d
 
 `docs/style.md` the look, motion, timing and sound plan with numbers. `engine/dream.py` the parts, `engine/dream.js` motion, `engine/dream.css` look. `tools/` the commands. `starter/` what a new project begins with. `examples/cake-orders/` the worked example: an invented app learns to answer a bakery's orders (scenes, script and word times, no voice file). `assets/` worlds and recipes, fonts (Inter, Lora, JetBrains Mono, all open licence) and icons.
 
-Sounds and music come from `reels-shared`. They were made in code and are free to use. For your own track, put its path in `music.file` in `reel.json`.
+Sounds and music come from `reels-shared`. The instrumental beds were generated with Sound for this fork. For your own track, put its path in `music.file` in `reel.json`.

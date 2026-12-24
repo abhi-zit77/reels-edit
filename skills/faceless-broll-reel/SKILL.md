@@ -5,6 +5,15 @@ description: Make a short faceless 9:16 reel over quiet b-roll, in one of two la
 
 # Faceless b-roll reel
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 Two starting points, 1080x1920, 30 fps. Both run as they are, with made-up content and a drawn stand-in for the footage, so
 you can see the result before you change anything.
 
@@ -16,6 +25,8 @@ you can see the result before you change anything.
 | Good for | tools, sites, repos, books, recipes | showing three pieces of work at once |
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS or Linux, `ffmpeg`, Node (for `npx`), and the Python environment from this repo's `install.sh`:
   `PY=~/.cache/reels-edit/venv/bin/python`

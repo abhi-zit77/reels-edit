@@ -29,6 +29,9 @@ for p in CommandLine.arguments.dropFirst() {
 
 
 def build(name, src_path=None, src_text=None):
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command("face-2560" if name == "face" else name)
     out = os.path.join(BIN, name)
     src = src_path or os.path.join(BIN, name + ".swift")
     if src_text:
@@ -38,7 +41,7 @@ def build(name, src_path=None, src_text=None):
         os.makedirs(BIN, exist_ok=True)
         print("building", name)
         subprocess.run(["swiftc", "-O", src, "-o", out], check=True, stderr=subprocess.DEVNULL)
-    return out
+    return [out]
 
 
 def main(P):
@@ -50,7 +53,9 @@ def main(P):
         if os.path.exists(P + "/src/" + out) and os.path.getmtime(P + "/src/" + out) > os.path.getmtime(base):
             print(out, "is up to date"); continue
         print("matte ->", out)
-        r = subprocess.run([exe, base, P + "/src/" + out, "--smooth", "0.12"], capture_output=True, text=True)
+        r = subprocess.run([*exe, base, P + "/src/" + out, "--smooth", "0.12"], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(r.stderr or "Matte generation failed")
         print((r.stdout.strip().splitlines() or [r.stderr.strip()])[-1])
     # face
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", base], capture_output=True, text=True).stdout)
@@ -59,7 +64,7 @@ def main(P):
         p = "%s/f%d.jpg" % (tmp, k)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % (dur * (k + 0.5) / 7), "-i", base, "-frames:v", "1", "-vf", "scale=1920:1080", "-update", "1", p], check=True)
         shots.append(p)
-    rows = [list(map(float, l.split())) for l in subprocess.run([build("face", src_text=FACE_SWIFT), *shots], capture_output=True, text=True).stdout.splitlines() if l.strip()]
+    rows = [list(map(float, l.split())) for l in subprocess.run([*build("face", src_text=FACE_SWIFT), *shots], capture_output=True, text=True, check=True).stdout.splitlines() if l.strip()]
     if not rows:
         print("no face found: write src/face.json {cx, cy, w, h} (2560x1440 px) and limit_above_y in bake.json by hand"); return
     cx, cy, w, h = (round(statistics.median(r[i] for r in rows)) for i in range(4))

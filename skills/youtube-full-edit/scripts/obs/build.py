@@ -58,8 +58,8 @@ def vjob(k, sg):
 
 def frames(path):
     r = subprocess.run([FFPROBE, "-v", "error", "-count_packets", "-select_streams", "v:0",
-                        "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", path], capture_output=True, text=True)
-    return int(r.stdout.strip() or 0)
+                        "-show_entries", "stream=nb_read_packets", "-of", "json", path], capture_output=True, text=True, check=True)
+    return int(json.loads(r.stdout)["streams"][0]["nb_read_packets"])
 
 
 def video():

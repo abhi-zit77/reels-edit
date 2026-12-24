@@ -23,6 +23,14 @@ and rendered with HyperFrames. SKILL.md is the runbook.
 Every command takes --run <name or path> (default: the newest reel of this style in ~/reels). -h after a command prints this.
 Reels live in $REELS_HOME (default ~/reels).
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import datetime, json, os, pathlib, re, shutil, subprocess, sys, urllib.request
 
 REPO = pathlib.Path(__file__).resolve().parent
@@ -31,7 +39,7 @@ STYLE = "product-launch-promo"
 ENGINE = REPO / "engine"
 RUNS = pathlib.Path(os.environ.get("REELS_HOME", os.path.expanduser("~/reels"))).expanduser().resolve()
 EXAMPLE = REPO / "examples" / "corner-app"
-VENV = pathlib.Path("~/.cache/reels-edit/venv/bin/python").expanduser()
+VENV = pathlib.Path(os.environ.get("REELS_PY") or "~/.cache/reels-edit/venv/bin/python").expanduser()
 PY = str(VENV) if VENV.exists() else (sys.executable or "python3")
 sys.stdout.reconfigure(line_buffering=True)
 
@@ -259,7 +267,7 @@ def cmd_sfx(args):
 def cmd_render(args):
     d = run_dir(args); draft = opt(args, "--draft", flag=True); fps = opt(args, "--fps", str(CFG.get("render_fps", 60)))
     name = pj(d)["name"]; out = d / "renders" / ("draft.mp4" if draft else f"{name}.mp4")
-    cmd = ["npx", "--yes", hf(d), "render", "-q", "draft" if draft else "high", "-o", out] + ([] if draft else ["--fps", fps])
+    cmd = [*hf_argv(hf(d)), "render", "-q", "draft" if draft else "high", "-o", out] + ([] if draft else ["--fps", fps])
     print("rendering", show(out), "...")
     log = d / "work" / "render.log"
     with open(log, "w") as fh: r = subprocess.run([str(c) for c in cmd], cwd=d, stdout=fh, stderr=subprocess.STDOUT)
@@ -329,7 +337,7 @@ def cmd_doctor(args):
         ok &= good; print(("ok  " if good else "!!  ") + label + (": " + out[0] if out else ""))
     chk("python numpy", [PY, "-c", "import numpy; print(numpy.__version__)"])
     chk("ffmpeg", ["ffmpeg", "-version"]); chk("ffprobe", ["ffprobe", "-version"])
-    chk("node", ["node", "--version"]); chk("hyperframes", ["npx", "--yes", CFG.get("hyperframes", "hyperframes"), "--version"])
+    chk("node", ["node", "--version"]); chk("hyperframes", [*hf_argv(CFG.get("hyperframes", "hyperframes")), "--version"])
     r = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True)
     if "libx264" not in r.stdout: ok = False; print("!!  ffmpeg has no libx264 encoder")
     print("all good" if ok else "fix the lines marked !! (docs/troubleshooting.md)")

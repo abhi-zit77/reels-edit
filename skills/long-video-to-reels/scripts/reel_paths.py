@@ -15,7 +15,7 @@ import json, os, shutil, sys
 _e = os.environ.get
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _beside = os.path.join(os.path.dirname(SKILL), "reels-shared")
-SHARED = _beside if os.path.isdir(_beside) else os.path.expanduser("~/.claude/skills/reels-shared")
+SHARED = _beside if os.path.isdir(_beside) else os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "reels-shared")
 
 HOME = os.path.expanduser(_e("REELS_HOME") or "~/reels")
 GFX = os.path.expanduser(_e("REELS_GFX") or _e("HF_ROOT") or _e("G") or f"{HOME}/_graphics")
@@ -37,3 +37,14 @@ def source_info(work):
 def work_of(reel_dir):
     """a reel dir is <work>/reels/<nn-slug>"""
     return os.path.normpath(os.path.join(reel_dir, "..", ".."))
+
+
+def tool_command(name, directory=None):
+    """Return a subprocess argv prefix, including an interpreter when required."""
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command(name)
+    binary = os.path.join(directory or TOOLS, name)
+    if not os.path.isfile(binary):
+        raise SystemExit(f"Missing {binary}: run the style setup script")
+    return [binary]

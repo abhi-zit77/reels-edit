@@ -1,5 +1,5 @@
-@font-face{font-family:"Bod";src:local("BodoniSvtyTwoITCTT-Bold");font-weight:700}
-@font-face{font-family:"BodI";src:local("BodoniSvtyTwoITCTT-BookIta")}
+@font-face{font-family:"Bod";src:local("BodoniSvtyTwoITCTT-Bold"),local("Bodoni MT Bold"),local("Georgia Bold");font-weight:700}
+@font-face{font-family:"BodI";src:local("BodoniSvtyTwoITCTT-BookIta"),local("Bodoni MT Italic"),local("Georgia Italic")}
 @font-face{font-family:"Mono";src:url("assets/fonts/JetBrainsMono-Bold.ttf")}
 @font-face{font-family:"Script";src:url("assets/fonts/KaushanScript-Regular.ttf")}
 @font-face{font-family:"InterT";src:url("assets/fonts/InterTight-Variable.ttf");font-weight:100 900}

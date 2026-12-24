@@ -2,7 +2,7 @@
 
 ## The track
 - **Light and bright**: happy, hopeful indie or electronic pop, 118-132 BPM, no vocals. Club EDM and dark, tense or epic beds fight the voice and the story.
-- The reels-shared skill has four beds made in code, free to use, in `~/.claude/skills/reels-shared/kit/music/`: use `bed-upbeat.wav` (96 BPM). The template's grid is 128 BPM, and three beats at 96 last exactly one bar at 128, so with `lead_silence` 5.15 every scene start still lands on a beat. Copy it to `assets/audio/src/track.wav`. The beds are even, with no big lift, so the reveal's lift comes from the volume lane (`ducks.py`), and one segment is enough in `tools/music.json`: `"source": "assets/audio/src/track.wav"`, `"segments": [{"from": 0, "dur": 22.35}]` (film length minus `lead_silence`).
+- Choose a Sound instrumental from the shared kit or an authorized local track. Measure its downbeats and set the edit's tempo and lead silence against this recording. Copy the chosen file to `assets/audio/src/track.wav` and use `tools/music.json` for its cuts.
 - For a real lift, use a track you are licensed for (WAV, full length) in the same place. `assets/audio/src/` is gitignored.
 
 ## Find the grid, the downbeats and the lift

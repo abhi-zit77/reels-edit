@@ -10,20 +10,24 @@ Vision face rectangles on three frames per segment (median). Needs swiftc (Xcode
 import json, os, statistics, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from paths import FFMPEG as FF, TOOLS  # noqa: E402
 
 BIN = f"{TOOLS}/face"
 
 
 def build():
-    if os.path.exists(BIN): return
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command("face")
+    if os.path.exists(BIN): return [BIN]
     os.makedirs(os.path.dirname(BIN), exist_ok=True)
     subprocess.run(["swiftc", "-O", os.path.join(HERE, "face.swift"), "-o", BIN], check=True)
+    return [BIN]
 
 
 def main(base, cuts_json, out):
-    build()
+    command = build()
     cj = json.load(open(cuts_json))
     edges = [0] + cj["cuts"] + [cj["total"]]
     rows, tmp = [], tempfile.mkdtemp()
@@ -35,7 +39,7 @@ def main(base, cuts_json, out):
                             "-vf", "scale=1920:1080", p], check=True)
             shots.append(p)
         found = []
-        for line in subprocess.run([BIN, *shots], capture_output=True, text=True).stdout.splitlines():
+        for line in subprocess.run([*command, *shots], capture_output=True, text=True, check=True).stdout.splitlines():
             parts = dict(kv.split("=") for kv in line.split() if "=" in kv)
             if "cx" in parts: found.append((float(parts["cx"]), float(parts["cy"]), float(parts["w"])))
         if not found:

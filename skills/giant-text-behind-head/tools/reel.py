@@ -22,7 +22,8 @@ SK = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 F = 1001 / 30000
 HFV = "0.10.41"
 BIN = os.path.expanduser("~/.cache/reels-edit/bin/giant-text")
-LOCK = ["lockf", "-k", "/private/tmp/reels-render.lock"]            # one heavy job at a time on this Mac
+LOCK = ([sys.executable, os.environ["REELS_RUNNER"], "_lock"] if os.name == "nt"
+        else ["lockf", "-k", "/private/tmp/reels-render.lock"])            # one heavy job at a time on this Mac
 CODE = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 FACE = r'''import Vision
 import AppKit
@@ -30,6 +31,21 @@ for p in CommandLine.arguments.dropFirst() { guard let img = NSImage(contentsOfF
   let r = VNDetectFaceRectanglesRequest(); try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([r])
   if let f = (r.results ?? []).max(by: { $0.boundingBox.width < $1.boundingBox.width }) { let b = f.boundingBox; print(b.midX, 1 - b.midY, b.width, b.height) } }
 '''
+
+
+def recipe_language():
+    if os.name == "nt":
+        from word_times import spoken_language
+        return spoken_language()
+    return "en"
+
+
+def recipe_whisper(threads, workers=1):
+    if os.name == "nt":
+        from word_times import load_whisper
+        return load_whisper()
+    from faster_whisper import WhisperModel
+    return WhisperModel("small.en", compute_type="int8", cpu_threads=threads, num_workers=workers)
 
 
 def die(m): sys.exit("STOP: " + m)
@@ -46,6 +62,9 @@ def lufs(p):
 
 
 def hf():
+    if os.name == "nt":
+        from reels_runtime import hyperframes_command
+        return hyperframes_command(f"hyperframes@{HFV}")
     for i in range(2):
         for p in glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/hyperframes/package.json")):
             if load(p).get("version") == HFV: return ["node", os.path.join(os.path.dirname(p), "bin", "hyperframes.mjs")]
@@ -56,18 +75,21 @@ def hf():
 def place(p):
     """A bare project name lands in $REELS_HOME (~/reels); anything with a slash is used as it is."""
     p = os.path.expanduser(p)
-    return p if "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
+    return p if os.path.dirname(p) or "/" in p or p in (".", "..") else os.path.join(os.environ.get("REELS_HOME") or os.path.expanduser("~/reels"), p)
 
 
 def swift(name, src):
+    if os.name == "nt":
+        from reels_runtime import native_command
+        return native_command("face-normalized" if name == "face" else name)
     os.makedirs(BIN, exist_ok=True); o = f"{BIN}/{name}"
     if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(src): sp.run(["swiftc", "-O", src, "-o", o], check=True, stderr=sp.DEVNULL)
-    return o
+    return [o]
 
 
 def hear(p, prompt=""):
-    from faster_whisper import WhisperModel
-    m = WhisperModel("small.en", compute_type="int8", cpu_threads=6); seg, _ = m.transcribe(p, word_timestamps=True, initial_prompt=prompt or None)
+
+    m = recipe_whisper(6); seg, _ = m.transcribe(p, language=recipe_language(), word_timestamps=True, initial_prompt=prompt or None)
     return [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s in seg for w in s.words]
 
 
@@ -95,14 +117,14 @@ def cut():
     T = [time.time()]
     def tick(m): print(f"  {m}: {time.time() - T[0]:.0f} s", flush=True); T[0] = time.time()
     c = cfg(); SW, SH, _ = probe(c["clip"]); src = f"{BIN}/face.swift"; os.makedirs(BIN, exist_ok=True)
-    if not os.path.exists(src) or open(src).read() != FACE: open(src, "w").write(FACE)
+    if os.name != "nt" and (not os.path.exists(src) or open(src).read() != FACE): open(src, "w").write(FACE)
     fb = swift("face", src); segs, t = [], 0.0
     def snap(v): return round(v / F) * F
     def frames(k, a, b):
         ps = []
         for i in range(5):
             p = f"src/_{k}{i}.jpg"; ff("-ss", f"{a + (b - a) * (i + .5) / 5:.3f}", "-i", c["clip"], "-frames:v", 1, "-vf", "scale=1920:-2", "-update", 1, p); ps.append(p)
-        R = np.array([[float(x) for x in l.split()] for l in out(fb, *ps).stdout.splitlines()]); [os.remove(p) for p in ps]
+        R = np.array([[float(x) for x in l.split()] for l in out(*fb, *ps, check=True).stdout.splitlines()]); [os.remove(p) for p in ps]
         if not len(R): die(f"no face found in take {k}")
         return np.median(R, 0)
     CW = round(SH * 9 / 16 / 2) * 2
@@ -113,7 +135,7 @@ def cut():
     old = {json.dumps([q["clip"], q["in"], q["frames"], q["x"]]): q["name"] for q in load("src/done.json", [])}
     def one(s):                              # the picture is only cropped: no grade
         if old.get(json.dumps([c["clip"], s["in"], s["frames"], s["x"]])) == s["name"] and os.path.exists(f"src/{s['name']}.mp4"): return
-        ff("-hwaccel", "videotoolbox", "-ss", f"{s['in'] + .002:.4f}", "-i", c["clip"], "-an", "-vf", f"fps=30000/1001,crop={CW}:{SH}:{s['x']}:0,tpad=stop_mode=clone:stop_duration=2", "-frames:v", s["frames"], "-c:v", "libx264", "-preset", "fast", "-crf", 14, "-g", 15, "-pix_fmt", "yuv420p", *CODE, f"src/{s['name']}.mp4")
+        ff(*(["-hwaccel", "videotoolbox"] if sys.platform == "darwin" else []), "-ss", f"{s['in'] + .002:.4f}", "-i", c["clip"], "-an", "-vf", f"fps=30000/1001,crop={CW}:{SH}:{s['x']}:0,tpad=stop_mode=clone:stop_duration=2", "-frames:v", s["frames"], "-c:v", "libx264", "-preset", "fast", "-crf", 14, "-g", 15, "-pix_fmt", "yuv420p", *CODE, f"src/{s['name']}.mp4")
         d = s["talk"] * F; ff("-ss", f"{s['in']:.4f}", "-t", f"{d:.4f}", "-i", c["clip"], "-vn", "-ac", 1, "-ar", 48000, "-af", f"afade=t=in:d=0.012,afade=t=out:st={d - .03:.4f}:d=0.03,apad=whole_dur={s['dur']:.5f}", "-t", f"{s['dur']:.5f}", f"src/{s['name']}.wav")
     with ThreadPoolExecutor(3) as ex: list(ex.map(one, segs))
     save("src/done.json", [{"clip": c["clip"], "in": s["in"], "frames": s["frames"], "x": s["x"], "name": s["name"]} for s in segs]); tick("takes")
@@ -122,7 +144,7 @@ def cut():
     g = -16 - lufs("src/voice_raw.wav")[0]; ff("-i", "src/voice_raw.wav", "-af", f"volume={g:.2f}dB,alimiter=limit=0.8:level=false", "assets/audio/voice.wav")
     ex2 = ThreadPoolExecutor(1); heard = ex2.submit(hear, "assets/audio/voice.wav", c.get("names_said", ""))      # while the matte runs
     # matte: the person only, so the headline sits between them and the room
-    pm = swift("pmatte916", f"{SK}/tools/pmatte.swift"); r = out(*LOCK, pm, "assets/v/person.mp4", "src/matte.mp4", "--smooth", "0.12")
+    pm = swift("pmatte916", f"{SK}/tools/pmatte.swift"); r = out(*LOCK, *pm, "assets/v/person.mp4", "src/matte.mp4", "--smooth", "0.12")
     if r.returncode: die("matte failed: " + r.stderr[-300:])
     tick("matte (and any wait for other renders)")
     N = sum(s["frames"] for s in segs); q = 15 * -(-N // 45)              # three pieces at once, joined without re-encoding

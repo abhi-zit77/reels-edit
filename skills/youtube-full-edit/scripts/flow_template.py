@@ -11,7 +11,7 @@ rewrite the states and scenes to your words. Run as it is, it uses the invented 
     python3 flow.py --render             4K video without sound (add the sound as in reference/pipeline.md)
 """
 import os, sys, json
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts"))
 from ytkit import Comp
 from flowkit import Flow, Board, Words, ico
 from paths import HOME
@@ -19,7 +19,7 @@ from paths import HOME
 HERE = os.path.dirname(os.path.abspath(__file__))
 args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] != "--snap"]
 OUT = os.path.abspath(args[0]) if args else HERE if os.path.exists(f"{HERE}/words.json") else f"{HOME}/flow-example"
-RD = OUT if os.path.exists(f"{OUT}/words.json") else os.path.expanduser("~/.claude/skills/youtube-full-edit/scripts/example")
+RD = OUT if os.path.exists(f"{OUT}/words.json") else os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "youtube-full-edit/scripts/example")
 P = f"{OUT}/gfx"                         # index.html goes here, next to the base clip base.mp4
 os.makedirs(P, exist_ok=True)
 w = Words(RD, fix={"4": "four"})         # fix: spellings for anything shown on screen

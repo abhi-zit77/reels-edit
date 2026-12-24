@@ -5,6 +5,15 @@ description: Turn a short talking clip (10 to 30 seconds, already cut) into a 9:
 
 # Glowing keywords
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 A dense kinetic-type edit over one uncut shot, in code (HyperFrames: HTML + GSAP, rendered frame by frame).
 Worked example: `examples/bake-rye/index.html` (18.6 s; see its NOTE.md).
 
@@ -12,6 +21,8 @@ The look is in `docs/style.md`. Read it before writing a scene: layers, type, lo
 and the things that break. Also load the `hyperframes` skill for the render contract.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - macOS with Xcode's command line tools (`swiftc` builds the Apple Vision matte helper once), `ffmpeg`, Node
   (`npx hyperframes`, 0.10.41 was used) and the Python made by this repo's `install.sh`.
@@ -94,4 +105,4 @@ docs/style.md      the look, piece by piece            examples/bake-rye/   a wh
 ```
 
 The `video-on-top-reaction` skill uses this skill's matte and face tools, so keep the two together.
-Music defaults to `reels-shared/kit/music/bed-upbeat.wav`, also made in code.
+Music defaults to `reels-shared/kit/music/bed-upbeat.wav`, an original Sound instrumental.

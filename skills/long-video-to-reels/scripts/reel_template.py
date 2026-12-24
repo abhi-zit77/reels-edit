@@ -4,7 +4,7 @@ import os, sys
 # r.at("spoken words") in YOUR transcript, so the phrases below are placeholders, not something to keep.
 # The example moment: a creator explains how they film a month of content in one day (about 40 s).
 # Declare layouts first: a component picks its zone from the layout at its start.
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/long-video-to-reels/scripts"))
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get("REELS_SKILLS_DIR") or "~/.claude/skills"), "long-video-to-reels/scripts"))
 from reelkit import Reel
 
 RD, P = sys.argv[1], sys.argv[2]

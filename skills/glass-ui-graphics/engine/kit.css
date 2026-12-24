@@ -1,5 +1,4 @@
 @font-face { font-family: "Inter Tight"; font-weight: 100 900; src: url("assets/fonts/InterTight-Variable.ttf") format("truetype"); }
-@font-face { font-family: "Emo"; src: local("Apple Color Emoji"); }
 :root { --ac: #ff6a1f; --lime: #eaff4a; --red: #ff1a1a; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1080px; height: 1920px; overflow: hidden; background: #030812; }
@@ -48,7 +47,7 @@ svg.dd { position: absolute; overflow: visible; }
 /* thought bubble: two dots and a white disc with one icon or emoji */
 .bub { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 6px 22px rgba(0,0,0,.25); }
 .bub.big { display: flex; align-items: center; justify-content: center; }
-.emo { font-family: "Emo"; font-size: 66px; line-height: 1; }
+.emo { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 66px; line-height: 1; }
 
 /* a colour world (green here): flood, ring, orb, small cards, pixel blocks, sparks */
 .gbg { position: absolute; inset: -200px; background: radial-gradient(46% 20% at 50% 12%, #1b3a12 0%, rgba(27,58,18,.75) 45%, rgba(27,58,18,0) 100%), radial-gradient(16% 9% at 80% 13%, rgba(214,200,96,.6), rgba(214,200,96,0)), linear-gradient(180deg, #55772f 0%, #6f9140 26%, #92b254 62%, #a9c667 100%); }

@@ -9,11 +9,11 @@ import difflib, json, re, subprocess, sys
 W = sys.argv[1]
 import os
 import emap
-from config import load, load_words, tool
+from config import load, load_words, tool_command
 CFG = load(W)
 
 if not (os.path.exists(f"{W}/edit_words.jsonl") and os.path.getmtime(f"{W}/edit_words.jsonl") > os.path.getmtime(f"{W}/voice_raw.wav")):
-    subprocess.run([tool("stt2"), f"{W}/voice_raw.wav", f"{W}/edit_words.jsonl"], check=True, capture_output=True)
+    subprocess.run([*tool_command("stt2"), f"{W}/voice_raw.wav", f"{W}/edit_words.jsonl"], check=True, capture_output=True)
 got = [json.loads(l) for l in open(f"{W}/edit_words.jsonl") if l.strip()]
 ws = load_words(W)
 REMOVE = CFG["remove"]

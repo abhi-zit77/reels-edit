@@ -27,6 +27,14 @@
 
 [run] is a project name; it defaults to the newest one.
 """
+import os
+
+if os.name == "nt":
+    from reels_runtime import hyperframes_command as hf_argv
+else:
+    def hf_argv(package):
+        return ["npx", "--yes", package]
+
 import json, os, re, sys, shutil, subprocess, pathlib, math, html as htmllib
 
 REPO = pathlib.Path(__file__).resolve().parent
@@ -39,7 +47,7 @@ if VENV.exists() and pathlib.Path(sys.prefix).resolve() != VENV.parent.parent.re
 CFG = json.loads((REPO / "config.json").read_text())
 HF = CFG["hyperframes"]
 FF = shutil.which("ffmpeg") or "ffmpeg"
-BEDS = {"upbeat": 10.0, "steady": 10.435, "calm": 13.333, "warm-pulse": 12.632}      # the shared music beds: the start of bar five, where a bed can come up
+BEDS = ("upbeat", "steady", "calm", "warm-pulse")
 os.environ["CLIP_KIT"] = str(REPO)          # a film.py finds the kit here
 
 def die(m): print("!! " + m); sys.exit(1)
@@ -73,7 +81,7 @@ def cmd_doctor(args):
     for m in ("faster_whisper", "mediapipe", "cv2", "numpy", "PIL"):
         try: __import__(m); print(f"ok python {m}")
         except Exception as e: print(f"!! python {m}: {e}"); ok = False
-    r = subprocess.run(["npx", "--yes", HF, "--version"], capture_output=True, text=True); print(("ok " if r.returncode == 0 else "!! ") + f"{HF} {r.stdout.strip()}")
+    r = subprocess.run([*hf_argv(HF), "--version"], capture_output=True, text=True); print(("ok " if r.returncode == 0 else "!! ") + f"{HF} {r.stdout.strip()}")
     enc = subprocess.run([FF, "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
     for e in ("libx264", "libvpx-vp9"): print(("ok " if e in enc else "!! ") + f"ffmpeg encoder {e}")
     print(("ok " if (SHARED / "kit").exists() else "!! ") + f"reels-shared (sounds, music, burns) at {SHARED}"); ok &= (SHARED / "kit").exists()
@@ -126,7 +134,8 @@ def sentences(ws):
 def pj(d): return json.loads((d / "project.json").read_text())
 def look(d): return json.loads((d / "look.json").read_text())
 def probe_fps(f):
-    o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout.strip().split("/")
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "json", str(f)], capture_output=True, text=True, check=True)
+    o = json.loads(probe.stdout)["streams"][0]["r_frame_rate"].split("/")
     r = float(o[0]) / float(o[1] if len(o) > 1 and o[1] else 1)
     r = round(r)                       # 23.976 -> 24, 29.97 -> 30 (one repeated frame every 33 s; nobody sees it)
     return r // 2 if r > 40 else r     # 50 -> 25, 60 -> 30
@@ -297,7 +306,7 @@ def cmd_music(args):
     if not p.is_file(): p = SHARED / "kit" / "music" / f"bed-{tr}.wav"
     if not p.exists(): die(f"no track {tr}: give a file, or one of " + ", ".join(BEDS))
     at = flag(args, "--drop-at") or die("--drop-at T (film seconds: the first move, or the turn in the story)")
-    extra = ["--track-drop", flag(args, "--track-drop")] if "--track-drop" in args else ["--track-drop", BEDS[tr]] if tr in BEDS else []
+    extra = ["--track-drop", flag(args, "--track-drop")] if "--track-drop" in args else []
     py("music.py", d, p, "--drop-at", at, "--under", flag(args, "--under", 11), "--ffmpeg", FF, *extra)
     print("rebuild to hear it: python3 clip.py build")
 
@@ -305,7 +314,7 @@ def cmd_music(args):
 def cmd_build(args):
     d = run_dir(args); ph = flag(args, "--phase")
     sh(sys.executable, d / "film.py", *([ph] if ph else []), cwd=d)
-    lint = subprocess.run(["npx", "--yes", HF, "lint", str(d)], capture_output=True, text=True)
+    lint = subprocess.run([*hf_argv(HF), "lint", str(d)], capture_output=True, text=True)
     errs = [l for l in (lint.stdout + lint.stderr).splitlines() if re.search(r"✗|error\b", l, re.I) and "0 error" not in l]
     print("\n".join(errs[:12]) if errs else "lint: no errors")
 
@@ -319,7 +328,7 @@ def cmd_snap(args):
     d = run_dir(args); ats = flag(args, "--at"); cmd_build([d.name])
     end = film_of(d)["end"]; ts = ats.split(",") if ats else [f"{end * (k + 0.5) / 12:.2f}" for k in range(12)]
     out = d / "qa" / "snap"; shutil.rmtree(out, ignore_errors=True)
-    sh("npx", "--yes", HF, "snapshot", d, "--at", ",".join(ts), "--no-end", "-o", out, capture_output=True)
+    sh(*hf_argv(HF), "snapshot", d, "--at", ",".join(ts), "--no-end", "-o", out, capture_output=True)
     key = lambda p: float((re.findall(r"[\d.]+", p.stem) or ["0"])[-1].strip("."))
     sheet(sorted([p for p in out.glob("*.png") if "contact" not in p.name], key=key), d / "qa" / "snap.jpg")
     print(f"look at {d}/qa/snap.jpg  ({', '.join(ts)} s)")
@@ -339,11 +348,11 @@ def cmd_render(args):
     d = run_dir(args); draft = has(args, "--draft"); r = d / "renders"; fps = pj(d)["fps"]; cmd_build([d.name])
     wk = ["-w", CFG["workers"]] if CFG.get("workers") else []      # set "workers": 2 in config.json on a small machine
     if draft:
-        sh("npx", "--yes", HF, "render", d, "-o", r / "draft.mp4", "-f", fps, "-q", "draft", "--quiet", *wk)
+        sh(*hf_argv(HF), "render", d, "-o", r / "draft.mp4", "-f", fps, "-q", "draft", "--quiet", *wk)
         print(f"draft: {d}/renders/draft.mp4 (no motion blur: judge timing and layout, not the moves)"); return
     # final: 4x the frame rate, then each frame is the average of 3 of every 4 (a 270 degree shutter). kit.js smears fast moves to match.
     m = r / "master.mp4"; tmp = r / "blend.mp4"
-    sh("npx", "--yes", HF, "render", d, "-o", m, "-f", fps * 4, "-q", "delivery", "--quiet", *wk)
+    sh(*hf_argv(HF), "render", d, "-o", m, "-f", fps * 4, "-q", "delivery", "--quiet", *wk)
     sh(FF, "-v", "error", "-y", "-i", m, "-filter_complex",
        f"[0:v]tmix=frames=3:weights='1 1 1',select='eq(mod(n\\,4)\\,2)',setpts=N/{fps}/TB,noise=alls=2:allf=t+u,format=yuv420p[v]",
        "-map", "[v]", "-map", "0:a", "-r", fps, "-c:v", "libx264", "-crf", 15, "-preset", "slow", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", tmp)

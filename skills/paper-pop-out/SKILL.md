@@ -5,11 +5,22 @@ description: Make a fast 9:16 reel from talking footage where the speaker sits o
 
 # Paper pop-out
 
+## Windows execution
+
+Use the project Python and `reels-shared/windows/run.py` for the commands below.
+Pass a path relative to the Skills folder, followed by the helper's original arguments.
+For a script copied into the edit, pass its full path. From PowerShell, `& $py $run hyperframes <arguments>`
+runs the pinned renderer and `& $py $run native <tool> <arguments>` runs the corresponding media helper.
+The project guide sets `$py` and `$run`, lists every style in its category, and gives the quality checks.
+
+
 The speaker on warm paper, head breaking out of the band, and a new picture every couple of seconds. The reel follows what the speaker says, in their order. The counter, the chapter cards and the logo grid are optional tools for lines that count or list things.
 
 The **long-video-to-reels** engine does everything else: ingest, picking moments, cutting, the audio mix, the check and the final file. Read `~/.claude/skills/long-video-to-reels/SKILL.md` and its `reference/pipeline.md` first. This skill replaces step 5 (Design) with `scripts/paperkit.py`.
 
 ## Needs
+
+On Windows, use the fork's `install.ps1` environment and the [Windows execution](#windows-execution) steps. The macOS setup uses the original toolchain described below.
 
 - **macOS** (the cut-out uses Apple Vision), Node 22+, ffmpeg, and the Xcode command line tools.
 - From this repo: `long-video-to-reels` (run its `scripts/setup.sh` once), `motion-toolkit` and `reels-shared`.
